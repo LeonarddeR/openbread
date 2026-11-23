@@ -1,0 +1,52 @@
+package:
+  name: tts-pico
+  version: "1.1-5"
+  arch: armv7-3.2
+  abi: firmware
+  description: SVOX Pico speech synthesizer and selectable voices for Bread OS.
+  section: sound
+  maintainer: distantorigin <distantorigin@distantorig.in>
+  license: MIT AND Apache-2.0
+  url: https://github.com/jpwhiting/svox-pico
+  source: https://github.com/librebraille/tts-pico/archive/refs/tags/v1.1-5.tar.gz
+  targets: [nls-ereader-3.0.1, nls-ereader-3.1.0, braille-reader-2.6.0]
+
+sources:
+  # The provider: an adapter between the speech runtime and Pico.
+  - url: https://github.com/librebraille/tts-pico/archive/refs/tags/v1.1-5.tar.gz
+    sha256: "f5416824b5a025393563814103dd482b555aad3c4ee5e5a3b799dfe47ed22ce8"
+    strip: 1
+    dir: tts-pico
+  # The engine, unmodified, pinned to the tested commit.
+  - url: https://github.com/jpwhiting/svox-pico/archive/422a3bb69d5f49f9f791b73d72ea7d8aff78d150.tar.gz
+    sha256: "aedf4062e1d04f4d7ef6e8e0cea60361f57599b5c57c4c8d0d94f4f78cb266cb"
+    strip: 1
+    dir: svox-pico
+
+pipeline:
+  - runs: sh $srcdir/tts-pico/build.sh $srcdir/svox-pico $srcdir/build
+  - uses: install
+    with: {from: $srcdir/build/provider, to: /opt/lib/tts-pico/provider, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/tts-pico/provider.conf, to: /opt/share/nls-speech/synthesizers/pico.conf}
+  - uses: install
+    with: {from: $srcdir/svox-pico/oldbinfiles, to: /opt/share/tts-pico/lang}
+  - uses: install
+    with: {from: $srcdir/svox-pico/COPYING, to: /opt/share/licenses/tts-pico/COPYING}
+  - uses: install
+    with: {from: $srcdir/svox-pico/lib/NOTICE, to: /opt/share/licenses/tts-pico/NOTICE}
+  - uses: install
+    with: {from: $srcdir/tts-pico/LICENSE, to: /opt/share/licenses/tts-pico/LICENSE.provider}
+  - uses: install
+    with: {from: $srcdir/tts-pico/licenses, to: /opt/share/licenses/tts-pico}
+  - uses: install
+    with: {from: $srcdir/tts-pico/README.md, to: /opt/share/doc/tts-pico/README.md}
+  - uses: install
+    with: {from: $srcdir/build/relink.tar.gz, to: /opt/share/doc/tts-pico/relink.tar.gz}
+  - uses: speech-provider
+    with: {id: pico, name: SVOX Pico, default-voice: en-US}
+  - uses: checksums
+    with: {paths: absolute}
+
+test:
+  - runs: PICO_DATA=$srcdir/svox-pico/oldbinfiles PROVIDER_DIR=$srcdir/build python3 $srcdir/tts-pico/test_provider.py
