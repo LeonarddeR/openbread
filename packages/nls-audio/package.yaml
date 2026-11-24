@@ -1,0 +1,104 @@
+package:
+  name: nls-audio
+  version: "0.6-8"
+  arch: armv7-3.2
+  abi: firmware
+  description: Headset audio and volume buttons for the NLS eReader.
+  section: sound
+  maintainer: distantorigin <distantorigin@distantorig.in>
+  license: MIT
+  url: https://github.com/librebraille/nls-audio
+  source: https://github.com/librebraille/nls-audio/archive/refs/tags/v0.6-8.tar.gz
+  targets: [nls-ereader-3.0.1, nls-ereader-3.1.0]
+
+sources:
+  # The adapters, helpers, scripts and tests.
+  - url: https://github.com/librebraille/nls-audio/archive/refs/tags/v0.6-8.tar.gz
+    sha256: "9dfc05e8907753d8ef5f90690d0e8d90c63cb6623ade55b025f0716bc051e530"
+    strip: 1
+    dir: nls-audio
+  # Open sysroot: Debian 9 (stretch) armhf libraries, older than the reader's
+  # glibc 2.26 and libstdc++ 6.0.24, so the binaries stay inside the reader's ABI.
+  # The first step unpacks them into $srcdir/sysroot.
+  - url: https://archive.debian.org/debian/pool/main/g/glibc/libc6_2.24-11+deb9u4_armhf.deb
+    sha256: "e2cdd45f68b694713f953d11e63d1b2d2c665317c85f6aa04c0e93d87e027cab"
+    dir: debs
+  - url: https://archive.debian.org/debian/pool/main/g/gcc-6/libstdc++6_6.3.0-18+deb9u1_armhf.deb
+    sha256: "1d92ff5a7e33ee75052c9bac4755ee912e8caedbd69c002bd8f10cd4667941e4"
+    dir: debs
+  - url: https://archive.debian.org/debian/pool/main/g/gcc-6/libgcc1_6.3.0-18+deb9u1_armhf.deb
+    sha256: "2c58aeae64cef60c593838099bef302d342651725efceb710d14e30383453e22"
+    dir: debs
+  - url: https://archive.debian.org/debian/pool/main/p/pulseaudio/libpulse0_10.0-1+deb9u1_armhf.deb
+    sha256: "00b4a4a7c69d318233b697c74212d212f35f9bed31a23887d76b2cc65e035496"
+    dir: debs
+  - url: https://archive.debian.org/debian/pool/main/p/pulseaudio/libpulse-dev_10.0-1+deb9u1_armhf.deb
+    sha256: "a274dcea12f7f8835b7cc38a8f88bb559f704abcb4119452d684ecc71571739e"
+    dir: debs
+  - url: https://archive.debian.org/debian/pool/main/a/alsa-lib/libasound2_1.1.3-5_armhf.deb
+    sha256: "27e5eb0de4a6aee7376f453b73657fd8ac2297187ed6ace46896f8d5a67dbd7c"
+    dir: debs
+  - url: https://archive.debian.org/debian/pool/main/a/alsa-lib/libasound2-dev_1.1.3-5_armhf.deb
+    sha256: "16464ce3fd050d4fec04f99d1c6f9d8a4b914bfa8ed5f8475eb019963904d06b"
+    dir: debs
+
+pipeline:
+  - runs: |
+      mkdir -p $srcdir/sysroot $srcdir/libs $srcdir/build
+      for deb in $srcdir/debs/*.deb; do dpkg-deb -x "$deb" $srcdir/sysroot; done
+      cp -a $srcdir/sysroot/lib/arm-linux-gnueabihf/. $srcdir/libs/
+      cp -a $srcdir/sysroot/usr/lib/arm-linux-gnueabihf/. $srcdir/libs/
+  - runs: |
+      export NLS_AUDIO_TARGET_LIBS=$srcdir/libs NLS_AUDIO_PULSE_LIBS=$srcdir/libs NLS_AUDIO_ALSA_LIBS=$srcdir/libs
+      export NLS_AUDIO_PULSE_HEADERS=$srcdir/sysroot/usr/include NLS_AUDIO_ALSA_HEADERS=$srcdir/sysroot/usr/include
+      export NLS_AUDIO_BUILD_OUTPUT=$srcdir/build
+      sh $srcdir/nls-audio/build.sh
+      python3 $srcdir/nls-audio/feedback.py $srcdir/build
+      # 0.6-4 is the version in the adapter file name, shared by the speech packages.
+      sed 's/@VERSION@/0.6-4/g' $srcdir/nls-audio/nls-audio > $srcdir/build/nls-audio
+  - uses: install
+    with: {from: $srcdir/build/nls-audio, to: /opt/bin/nls-audio, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/build/nls-audio-keys.so, to: /opt/lib/nls-audio/adapter-0.6-4.so, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/nls-audio/firmware.sha256, to: /opt/lib/nls-audio/firmware.sha256, mode: "0644"}
+  - uses: install
+    with: {from: $srcdir/nls-audio/firmware-3.1.sha256, to: /opt/lib/nls-audio/firmware-3.1.sha256, mode: "0644"}
+  - uses: install
+    with: {from: $srcdir/nls-audio/firmware-menus.sha256, to: /opt/lib/nls-audio/firmware-menus.sha256, mode: "0644"}
+  - uses: install
+    with: {from: $srcdir/nls-audio/firmware-3.1-menus.sha256, to: /opt/lib/nls-audio/firmware-3.1-menus.sha256, mode: "0644"}
+  - uses: install
+    with: {from: $srcdir/build/nls-audio-listen, to: /opt/lib/nls-audio/worker, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/build/nls-audio-pulse, to: /opt/lib/nls-audio/pulse, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/build/nls-audio-alsa, to: /opt/lib/nls-audio/alsa, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/build/nls-audio-control, to: /opt/lib/nls-audio/control, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/nls-audio/alsa.conf, to: /opt/lib/nls-audio/alsa.conf, mode: "0644"}
+  - uses: install
+    with: {from: $srcdir/nls-audio/play, to: /opt/lib/nls-audio/play, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/nls-audio/pulse-config, to: /opt/lib/nls-audio/pulse-config, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/nls-audio/boot-hook, to: /opt/lib/nls-audio/boot-hook, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/build/boundary.wav, to: /opt/lib/nls-audio/boundary.wav, mode: "0644"}
+  - uses: install
+    with: {from: $srcdir/build/step.wav, to: /opt/lib/nls-audio/step.wav, mode: "0644"}
+  - uses: install
+    with: {from: $srcdir/nls-audio/LICENSE, to: /opt/share/licenses/nls-audio/LICENSE}
+  # The service verifies the package against this file with root as the base.
+  - uses: checksums
+    with: {paths: relative}
+
+test:
+  - runs: |
+      export NLS_AUDIO_PULSE_HEADERS=$srcdir/sysroot/usr/include NLS_AUDIO_ALSA_HEADERS=$srcdir/sysroot/usr/include
+      export NLS_AUDIO_BUILD_OUTPUT=$srcdir/build
+      cd $srcdir/nls-audio
+      for t in test_playback test_preferences test_pulse_config test_pulse_runtime test_pulse_worker test_alsa_runtime test_capture test_feedback; do
+        python3 -m unittest discover -s tests -p "$t.py"
+      done

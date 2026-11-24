@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+root=${NLS_AUDIO_ROOT:-}
+if [ -x "$root/opt/bin/enhanced-speech-settings" ]; then
+    "$root/opt/bin/enhanced-speech-settings" disable
+fi

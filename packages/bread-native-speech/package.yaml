@@ -1,0 +1,72 @@
+package:
+  name: bread-native-speech
+  version: "0.6-6"
+  arch: armv7-3.2
+  abi: firmware
+  description: Native audio server speech backend for Braille Reader.
+  section: sound
+  maintainer: distantorigin <distantorigin@distantorig.in>
+  license: MIT
+  source: https://github.com/librebraille/bread-speech/archive/refs/tags/v0.6-speech-1.tar.gz
+  depends:
+    - bread-speech-common >= 0.6-4
+  provides: [bread-speech-runtime]
+  replaces: [nls-speech <= 0.5-2]
+  targets: [braille-reader-2.6.0]
+
+sources:
+  # The speech backend and its tests.
+  - url: https://github.com/librebraille/bread-speech/archive/refs/tags/v0.6-speech-1.tar.gz
+    sha256: "59b6482c481780523cc59e6be5608e44246bdcc1c3705a473c4161a807b1f495"
+    strip: 1
+    dir: bread-speech
+  # Open sysroot: Debian 9 (stretch) armhf runtime libraries, older than the
+  # reader's glibc 2.26 and libstdc++ 6.0.24, so the adapter stays inside the
+  # reader's ABI. Unpacked into $srcdir/sysroot by the first step.
+  - url: https://archive.debian.org/debian/pool/main/g/glibc/libc6_2.24-11+deb9u4_armhf.deb
+    sha256: "e2cdd45f68b694713f953d11e63d1b2d2c665317c85f6aa04c0e93d87e027cab"
+    dir: debs
+  - url: https://archive.debian.org/debian/pool/main/g/gcc-6/libstdc++6_6.3.0-18+deb9u1_armhf.deb
+    sha256: "1d92ff5a7e33ee75052c9bac4755ee912e8caedbd69c002bd8f10cd4667941e4"
+    dir: debs
+  - url: https://archive.debian.org/debian/pool/main/g/gcc-6/libgcc1_6.3.0-18+deb9u1_armhf.deb
+    sha256: "2c58aeae64cef60c593838099bef302d342651725efceb710d14e30383453e22"
+    dir: debs
+
+pipeline:
+  - runs: |
+      mkdir -p $srcdir/sysroot
+      for deb in $srcdir/debs/*.deb; do dpkg-deb -x "$deb" $srcdir/sysroot; done
+  # 0.6-4 is the version in the adapter file name, shared with bread-speech-common.
+  - runs: sh $srcdir/bread-speech/native/build.sh $srcdir/sysroot $srcdir/build 0.6-4
+  - uses: install
+    with: {from: $srcdir/bread-speech/native/bread-native-speech, to: /opt/bin/bread-native-speech, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/build/native-speech.so, to: /opt/lib/bread-native-speech/native-adapter-0.6-4.so, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/build/renderer, to: /opt/lib/bread-native-speech/renderer, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/build/registry, to: /opt/lib/bread-native-speech/registry, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/build/launcher, to: /opt/lib/bread-native-speech/launcher, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/bread-speech/native/native-service, to: /opt/lib/bread-native-speech/native-service, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/bread-speech/native/boot-hook, to: /opt/lib/bread-native-speech/boot-hook, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/build/managed-launcher, to: /opt/lib/bread-native-speech/managed-launcher, mode: "0644"}
+  - uses: install
+    with: {from: $srcdir/bread-speech/native/firmware.sha256, to: /opt/lib/bread-native-speech/firmware-braille.sha256, mode: "0644"}
+  # Older engine packages and running native adapters still use these paths.
+  - uses: install
+    with: {from: $srcdir/bread-speech/native/legacy/registry, to: /opt/lib/nls-speech/registry, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/bread-speech/native/legacy/renderer, to: /opt/lib/nls-speech/renderer, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/bread-speech/LICENSE, to: /opt/share/licenses/bread-native-speech/LICENSE}
+  # The launcher verifies the package against this file with root as the base.
+  - uses: checksums
+    with: {paths: relative}
+
+test:
+  - runs: python3 -m unittest discover -s $srcdir/bread-speech/native -p 'test_*.py'

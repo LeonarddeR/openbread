@@ -1,0 +1,91 @@
+package:
+  name: enhanced-speech-settings
+  version: "0.6-6"
+  arch: armv7-3.2
+  abi: firmware
+  description: Native Speech settings for NLS and Braille Reader.
+  section: sound
+  maintainer: distantorigin <distantorigin@distantorig.in>
+  license: MIT
+  url: https://github.com/librebraille/bread-speech
+  source: https://github.com/librebraille/bread-speech/archive/refs/tags/v0.6-speech-1.tar.gz
+  depends:
+    - bread-speech-common >= 0.6-4
+  targets: [nls-ereader-3.0.1, nls-ereader-3.1.0, braille-reader-2.6.0]
+
+sources:
+  # The speech sources and their tests.
+  - url: https://github.com/librebraille/bread-speech/archive/refs/tags/v0.6-speech-1.tar.gz
+    sha256: "59b6482c481780523cc59e6be5608e44246bdcc1c3705a473c4161a807b1f495"
+    strip: 1
+    dir: bread-speech
+  # Files the speech packages build from: capture.cpp, control.c, headphones.h,
+  # preferences.h and the firmware pins.
+  - url: https://github.com/librebraille/nls-audio/archive/refs/tags/v0.6-8.tar.gz
+    sha256: "9dfc05e8907753d8ef5f90690d0e8d90c63cb6623ade55b025f0716bc051e530"
+    strip: 1
+    dir: nls-audio
+  # Open sysroot: Debian 9 (stretch) armhf libraries, older than the reader's
+  # glibc 2.26 and libstdc++ 6.0.24, so the binaries stay inside the reader's ABI.
+  # The first step unpacks them into $srcdir/sysroot.
+  - url: https://archive.debian.org/debian/pool/main/g/glibc/libc6_2.24-11+deb9u4_armhf.deb
+    sha256: "e2cdd45f68b694713f953d11e63d1b2d2c665317c85f6aa04c0e93d87e027cab"
+    dir: debs
+  - url: https://archive.debian.org/debian/pool/main/g/gcc-6/libstdc++6_6.3.0-18+deb9u1_armhf.deb
+    sha256: "1d92ff5a7e33ee75052c9bac4755ee912e8caedbd69c002bd8f10cd4667941e4"
+    dir: debs
+  - url: https://archive.debian.org/debian/pool/main/g/gcc-6/libgcc1_6.3.0-18+deb9u1_armhf.deb
+    sha256: "2c58aeae64cef60c593838099bef302d342651725efceb710d14e30383453e22"
+    dir: debs
+
+pipeline:
+  - runs: |
+      mkdir -p $srcdir/sysroot $srcdir/build
+      for deb in $srcdir/debs/*.deb; do dpkg-deb -x "$deb" $srcdir/sysroot; done
+  - runs: |
+      sh $srcdir/bread-speech/settings/build.sh $srcdir/sysroot $srcdir/nls-audio $srcdir/build 0.6-4
+      # 0.6-4 is the version in the adapter file name, shared by the speech packages.
+      sed 's/@VERSION@/0.6-4/g' $srcdir/bread-speech/launcher/managed-launcher > $srcdir/build/managed-launcher
+  - uses: install
+    with: {from: $srcdir/bread-speech/settings/enhanced-speech-settings, to: /opt/bin/enhanced-speech-settings, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/build/enhanced-speech-settings.so, to: /opt/lib/enhanced-speech-settings/adapter-0.6-4.so, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/bread-speech/common/providers/espeak.conf, to: /opt/share/nls-speech/synthesizers/espeak.conf, mode: "0644"}
+  - uses: install
+    with: {from: $srcdir/build/control, to: /opt/lib/enhanced-speech-settings/control, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/build/launcher, to: /opt/lib/enhanced-speech-settings/launcher, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/bread-speech/settings/boot-hook, to: /opt/lib/enhanced-speech-settings/boot-hook, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/build/managed-launcher, to: /opt/lib/enhanced-speech-settings/managed-launcher, mode: "0644"}
+  - uses: install
+    with: {from: $srcdir/bread-speech/settings/firmware.sha256, to: /opt/lib/enhanced-speech-settings/firmware-nls.sha256, mode: "0644"}
+  - uses: install
+    with: {from: $srcdir/bread-speech/settings/firmware-3.1.sha256, to: /opt/lib/enhanced-speech-settings/firmware-nls-3.1.sha256, mode: "0644"}
+  - uses: install
+    with: {from: $srcdir/bread-speech/settings/firmware-braille.sha256, to: /opt/lib/enhanced-speech-settings/firmware-braille.sha256, mode: "0644"}
+  - uses: install
+    with: {from: $srcdir/bread-speech/settings/firmware-menus.sha256, to: /opt/lib/enhanced-speech-settings/firmware-nls-menus.sha256, mode: "0644"}
+  - uses: install
+    with: {from: $srcdir/bread-speech/settings/firmware-3.1-menus.sha256, to: /opt/lib/enhanced-speech-settings/firmware-nls-3.1-menus.sha256, mode: "0644"}
+  - uses: install
+    with: {from: $srcdir/bread-speech/settings/firmware-braille-menus.sha256, to: /opt/lib/enhanced-speech-settings/firmware-braille-menus.sha256, mode: "0644"}
+  # Settings keeps its provider paths; they forward to bread-speech-common.
+  - uses: install
+    with: {from: $srcdir/bread-speech/settings/providers-forward, to: /opt/lib/enhanced-speech-settings/providers, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/bread-speech/settings/espeak-provider-forward, to: /opt/lib/enhanced-speech-settings/espeak-provider, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/bread-speech/LICENSE, to: /opt/share/licenses/enhanced-speech-settings/LICENSE}
+  # The launcher verifies the package against this file with root as the base.
+  - uses: checksums
+    with: {paths: relative}
+
+test:
+  - runs: |
+      export NLS_SPEECH_BUILD_OUTPUT=$srcdir/build
+      cd $srcdir/bread-speech
+      python3 -m unittest discover -s settings -p 'test_*.py'
+      python3 -m unittest discover -s integration -p test_arm_build.py

@@ -1,0 +1,78 @@
+package:
+  name: nls-speech
+  version: "0.6-7"
+  arch: armv7-3.2
+  abi: firmware
+  description: Speech capture and controls for the NLS eReader.
+  section: sound
+  maintainer: distantorigin <distantorigin@distantorig.in>
+  license: MIT
+  url: https://github.com/librebraille/bread-speech
+  source: https://github.com/librebraille/bread-speech/archive/refs/tags/v0.6-speech-1.tar.gz
+  depends:
+    - nls-audio >= 0.6-4
+    - bread-speech-common >= 0.6-4
+    - enhanced-speech-settings >= 0.6-5
+  provides: [bread-speech-runtime]
+  targets: [nls-ereader-3.0.1, nls-ereader-3.1.0]
+
+sources:
+  # The speech sources and their tests.
+  - url: https://github.com/librebraille/bread-speech/archive/refs/tags/v0.6-speech-1.tar.gz
+    sha256: "59b6482c481780523cc59e6be5608e44246bdcc1c3705a473c4161a807b1f495"
+    strip: 1
+    dir: bread-speech
+  # Files the speech packages build from: capture.cpp, control.c, headphones.h,
+  # preferences.h and the firmware pins.
+  - url: https://github.com/librebraille/nls-audio/archive/refs/tags/v0.6-8.tar.gz
+    sha256: "9dfc05e8907753d8ef5f90690d0e8d90c63cb6623ade55b025f0716bc051e530"
+    strip: 1
+    dir: nls-audio
+  # Open sysroot: Debian 9 (stretch) armhf libraries, older than the reader's
+  # glibc 2.26 and libstdc++ 6.0.24, so the binaries stay inside the reader's ABI.
+  # The first step unpacks them into $srcdir/sysroot.
+  - url: https://archive.debian.org/debian/pool/main/g/glibc/libc6_2.24-11+deb9u4_armhf.deb
+    sha256: "e2cdd45f68b694713f953d11e63d1b2d2c665317c85f6aa04c0e93d87e027cab"
+    dir: debs
+  - url: https://archive.debian.org/debian/pool/main/g/gcc-6/libstdc++6_6.3.0-18+deb9u1_armhf.deb
+    sha256: "1d92ff5a7e33ee75052c9bac4755ee912e8caedbd69c002bd8f10cd4667941e4"
+    dir: debs
+  - url: https://archive.debian.org/debian/pool/main/g/gcc-6/libgcc1_6.3.0-18+deb9u1_armhf.deb
+    sha256: "2c58aeae64cef60c593838099bef302d342651725efceb710d14e30383453e22"
+    dir: debs
+
+pipeline:
+  - runs: |
+      mkdir -p $srcdir/sysroot $srcdir/build
+      for deb in $srcdir/debs/*.deb; do dpkg-deb -x "$deb" $srcdir/sysroot; done
+  - runs: |
+      sh $srcdir/bread-speech/nls-speech/build.sh $srcdir/sysroot $srcdir/nls-audio $srcdir/build
+      # 0.6-4 is the version in the adapter file name, shared by the speech packages.
+      sed 's/@VERSION@/0.6-4/g' $srcdir/bread-speech/nls-speech/nls-speech > $srcdir/build/nls-speech
+  - uses: install
+    with: {from: $srcdir/build/nls-speech, to: /opt/bin/nls-speech, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/build/nls-audio-capture.so, to: /opt/lib/nls-speech/adapter-0.6-4.so, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/nls-audio/firmware.sha256, to: /opt/lib/nls-speech/firmware.sha256, mode: "0644"}
+  - uses: install
+    with: {from: $srcdir/nls-audio/firmware-3.1.sha256, to: /opt/lib/nls-speech/firmware-3.1.sha256, mode: "0644"}
+  - uses: install
+    with: {from: $srcdir/bread-speech/nls-speech/synthesize, to: /opt/lib/nls-speech/synthesize, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/build/normalize, to: /opt/lib/nls-speech/normalize, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/bread-speech/LICENSE, to: /opt/share/licenses/nls-speech/LICENSE}
+  # The service verifies the package against this file with root as the base.
+  - uses: checksums
+    with: {paths: relative}
+
+test:
+  - runs: |
+      export NLS_AUDIO_SRC=$srcdir/nls-audio NLS_SPEECH_BUILD_OUTPUT=$srcdir/build
+      export NLS_AUDIO_RECIPES=$workdir/..
+      cd $srcdir/bread-speech
+      python3 -m unittest discover -s nls-speech -p 'test_*.py'
+      for t in test_service test_lifecycle test_arm_build; do
+        python3 -m unittest discover -s integration -p "$t.py"
+      done

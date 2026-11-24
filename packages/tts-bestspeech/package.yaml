@@ -1,0 +1,42 @@
+package:
+  name: tts-bestspeech
+  version: "20261023-5"
+  arch: armv7-3.2
+  abi: firmware
+  description: BestSpeech speech synthesizer and selectable voices for Bread OS.
+  section: sound
+  maintainer: distantorigin <distantorigin@distantorig.in>
+  license: MIT AND LicenseRef-BestSpeech-Tables
+  url: https://github.com/mudb0y/openbst
+  source: https://github.com/librebraille/tts-bestspeech/archive/refs/tags/v20261023-5.tar.gz
+  targets: [nls-ereader-3.0.1, nls-ereader-3.1.0, braille-reader-2.6.0]
+
+sources:
+  # The provider: an adapter between the speech runtime and OpenBST.
+  - url: https://github.com/librebraille/tts-bestspeech/archive/refs/tags/v20261023-5.tar.gz
+    sha256: "3fb79feb33add968ab4b7f68eb7b8e212898ea4b390d56f06c4d00ff9e992fdd"
+    strip: 1
+    dir: tts-bestspeech
+  # The engine, unmodified, pinned to the tested commit. It has no submodules.
+  - url: https://github.com/mudb0y/openbst/archive/a151e78f66009bc74367974d14476061f3552346.tar.gz
+    sha256: "cb2ea8a3e4fcd3af56978ed33e22fede1d514185ab26042c10963f4eb7139909"
+    strip: 1
+    dir: openbst
+
+pipeline:
+  - runs: sh $srcdir/tts-bestspeech/build.sh $srcdir/openbst $srcdir/build
+  - uses: install
+    with: {from: $srcdir/build/provider, to: /opt/lib/tts-bestspeech/provider, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/tts-bestspeech/provider.conf, to: /opt/share/nls-speech/synthesizers/bestspeech.conf}
+  - uses: install
+    with: {from: $srcdir/openbst/LICENSE, to: /opt/share/licenses/tts-bestspeech/LICENSE.upstream}
+  - uses: install
+    with: {from: $srcdir/tts-bestspeech/README.md, to: /opt/share/doc/tts-bestspeech/README.md}
+  - uses: speech-provider
+    with: {id: bestspeech, name: BestSpeech, default-voice: voice-1}
+  - uses: checksums
+    with: {paths: absolute}
+
+test:
+  - runs: PROVIDER_DIR=$srcdir/build python3 $srcdir/tts-bestspeech/test_provider.py

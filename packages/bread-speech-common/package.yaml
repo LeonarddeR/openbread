@@ -1,0 +1,45 @@
+package:
+  name: bread-speech-common
+  version: "0.6-5"
+  arch: armv7-3.2
+  abi: firmware
+  description: Shared speech providers, engine settings and eSpeak registration.
+  section: sound
+  maintainer: distantorigin <distantorigin@distantorig.in>
+  license: MIT
+  url: https://github.com/librebraille/bread-speech
+  source: https://github.com/librebraille/bread-speech/archive/refs/tags/v0.6-speech-1.tar.gz
+  targets: [nls-ereader-3.0.1, nls-ereader-3.1.0, braille-reader-2.6.0]
+
+sources:
+  # The speech sources and their tests.
+  - url: https://github.com/librebraille/bread-speech/archive/refs/tags/v0.6-speech-1.tar.gz
+    sha256: "59b6482c481780523cc59e6be5608e44246bdcc1c3705a473c4161a807b1f495"
+    strip: 1
+    dir: bread-speech
+  # Files the speech packages build from: capture.cpp, control.c, headphones.h,
+  # preferences.h and the firmware pins.
+  - url: https://github.com/librebraille/nls-audio/archive/refs/tags/v0.6-8.tar.gz
+    sha256: "9dfc05e8907753d8ef5f90690d0e8d90c63cb6623ade55b025f0716bc051e530"
+    strip: 1
+    dir: nls-audio
+
+pipeline:
+  - runs: sh $srcdir/bread-speech/common/build.sh $srcdir/nls-audio $srcdir/build
+  - uses: install
+    with: {from: $srcdir/build/providers, to: /opt/lib/bread-speech-common/providers, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/bread-speech/common/providers/espeak-provider, to: /opt/lib/bread-speech-common/espeak-provider, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/bread-speech/common/providers/espeak.conf, to: /opt/lib/bread-speech-common/espeak.conf, mode: "0644"}
+  - uses: install
+    with: {from: $srcdir/bread-speech/LICENSE, to: /opt/share/licenses/bread-speech-common/LICENSE}
+  # The helper verifies the package against this file with root as the base.
+  - uses: checksums
+    with: {paths: relative}
+
+test:
+  - runs: |
+      export NLS_AUDIO_SRC=$srcdir/nls-audio
+      cd $srcdir/bread-speech
+      python3 -m unittest discover -s common -p 'test_*.py'

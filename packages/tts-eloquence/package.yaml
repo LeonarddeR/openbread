@@ -1,0 +1,59 @@
+package:
+  name: tts-eloquence
+  version: "1.4.1-6"
+  arch: armv7-3.2
+  abi: firmware
+  description: Eloquence (ReLoq-C) speech synthesizer and selectable voices for Bread OS.
+  section: sound
+  maintainer: distantorigin <distantorigin@distantorig.in>
+  license: GPL-3.0-or-later AND MIT AND CC0-1.0 AND Unicode-3.0 AND LicenseRef-SCOWL AND LicenseRef-IBM-ETI-language-data
+  url: https://github.com/hozosch/Reloq-C
+  source: https://github.com/librebraille/tts-eloquence/archive/refs/tags/v1.4.1-6.tar.gz
+  targets: [nls-ereader-3.0.1, nls-ereader-3.1.0, braille-reader-2.6.0]
+
+sources:
+  # The provider and session code, the patch and the build script.
+  - url: https://github.com/librebraille/tts-eloquence/archive/refs/tags/v1.4.1-6.tar.gz
+    sha256: "5e75386dd758ac9414cff45e456ccbeadf2e9bd9309dd81d52306277d7810cbc"
+    strip: 1
+    dir: tts-eloquence
+  # The engine, pinned to the tested commit. build.sh patches a copy, not this tree.
+  # It has no git submodules; vendor/openevv61 and vendor/pcre2 are in the archive.
+  - url: https://github.com/hozosch/Reloq-C/archive/63030d3d5334a87c2acba67ece74d798f4d639d7.tar.gz
+    sha256: "f36d9e3735ced2661af7cd1102374665fef55d5d6864b61c11563a2a17a3bd03"
+    strip: 1
+    dir: Reloq-C
+
+pipeline:
+  - runs: sh $srcdir/tts-eloquence/build.sh $srcdir/Reloq-C $srcdir/build
+  - uses: install
+    with: {from: $srcdir/build/provider, to: /opt/lib/tts-eloquence/provider, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/tts-eloquence/synthesizer.conf, to: /opt/share/bread-speech/synthesizers/openevv.conf}
+  - uses: install
+    with: {from: $srcdir/build/dictionaries, to: /opt/share/tts-eloquence/dictionaries}
+  - uses: install
+    with: {from: $srcdir/Reloq-C/LICENSE, to: /opt/share/licenses/tts-eloquence/ReLoq-LICENSE}
+  - uses: install
+    with: {from: $srcdir/Reloq-C/NOTICE, to: /opt/share/licenses/tts-eloquence/ReLoq-NOTICE}
+  - uses: install
+    with: {from: $srcdir/Reloq-C/vendor/openevv61/LICENSE, to: /opt/share/licenses/tts-eloquence/OpenEVV-LICENSE}
+  - uses: install
+    with: {from: $srcdir/Reloq-C/vendor/openevv61/NOTICE, to: /opt/share/licenses/tts-eloquence/OpenEVV-NOTICE}
+  - uses: install
+    with: {from: $srcdir/Reloq-C/data/community/LICENSE.md, to: /opt/share/licenses/tts-eloquence/Community-CC0}
+  - uses: install
+    with: {from: $srcdir/Reloq-C/reference-apple/behavior-0.2.82/unicode-input/LICENSE.txt, to: /opt/share/licenses/tts-eloquence/Unicode-LICENSE}
+  - uses: install
+    with: {from: $srcdir/Reloq-C/reference-apple/behavior-0.2.83/input/SCOWL-Copyright.txt, to: /opt/share/licenses/tts-eloquence/SCOWL-Copyright}
+  - uses: install
+    with: {from: $srcdir/tts-eloquence/licenses/Corresponding-Source, to: /opt/share/licenses/tts-eloquence/Corresponding-Source}
+  - uses: speech-provider
+    with: {id: openevv, name: Eloquence (ReLoq-C), default-voice: v1}
+  - uses: checksums
+    with: {paths: absolute}
+
+test:
+  - runs: PROVIDER_DIR=$srcdir/build PACKAGE_DIR=$pkgdir RECIPE=$workdir/package.yaml python3 $srcdir/tts-eloquence/test_provider.py
+  - runs: PROVIDER_DIR=$srcdir/build python3 $srcdir/tts-eloquence/test_ini_cache.py
+  - runs: PROVIDER_DIR=$srcdir/build python3 $srcdir/tts-eloquence/test_session.py

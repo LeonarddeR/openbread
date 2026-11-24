@@ -1,0 +1,14 @@
+root=${NLS_AUDIO_ROOT:-}
+reboot_required() {
+    mkdir -p "$root/run"
+    for path in "$root/run/reboot-required" "$root/run/reboot-required.pkgs"; do
+        [ ! -L "$path" ] || { echo 'Refusing symlink reboot marker' >&2; return 1; }
+    done
+    touch "$root/run/reboot-required"
+    if ! grep -Fqx 'bread-native-speech' "$root/run/reboot-required.pkgs" 2>/dev/null; then
+        printf '%s\n' 'bread-native-speech' >> "$root/run/reboot-required.pkgs"
+    fi
+    echo 'REBOOT REQUIRED: bread-native-speech changes will load in all applications after reboot.'
+}
+"$root/opt/bin/bread-native-speech" enable
+reboot_required

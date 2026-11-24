@@ -1,0 +1,1 @@
+exec "${NLS_AUDIO_ROOT:-}/opt/lib/bread-speech-common/providers" refresh

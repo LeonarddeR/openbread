@@ -1,0 +1,46 @@
+package:
+  name: tts-dectalk
+  version: "20260929-5"
+  arch: armv7-3.2
+  abi: firmware
+  description: DECtalk speech synthesizer and selectable voices for Bread OS.
+  section: sound
+  maintainer: distantorigin <distantorigin@distantorig.in>
+  license: LicenseRef-DECtalk-Restricted AND LGPL-2.1-or-later AND GPL-3.0-or-later WITH GCC-exception-3.1
+  url: https://github.com/dectalk/DECtalkMini
+  source: https://github.com/librebraille/tts-dectalk/archive/refs/tags/v20260929-5.tar.gz
+  targets: [nls-ereader-3.0.1, nls-ereader-3.1.0, braille-reader-2.6.0]
+
+sources:
+  # The provider: an adapter between the speech runtime and DECtalk.
+  - url: https://github.com/librebraille/tts-dectalk/archive/refs/tags/v20260929-5.tar.gz
+    sha256: "60a12b24891c3c1b4dcb47fa36c8e639c90afc75b89605925ed8f0d877dca2bd"
+    strip: 1
+    dir: tts-dectalk
+  # The engine, unmodified, pinned to the tested commit.
+  - url: https://github.com/dectalk/DECtalkMini/archive/a2dffa73424f337e15b98f7a324d8740b23041c4.tar.gz
+    sha256: "03e056ea61be13c41e567d9953b9529e1892f3f2acd39b3bf1457bee986bee4f"
+    strip: 1
+    dir: dectalk
+
+pipeline:
+  - runs: sh $srcdir/tts-dectalk/build.sh $srcdir/dectalk $srcdir/build
+  - uses: install
+    with: {from: $srcdir/build/provider, to: /opt/lib/tts-dectalk/provider, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/tts-dectalk/provider.conf, to: /opt/share/nls-speech/synthesizers/dectalk.conf}
+  - uses: install
+    with: {from: $srcdir/tts-dectalk/UPSTREAM-NOTICES.txt, to: /opt/share/tts-dectalk/UPSTREAM-NOTICES.txt}
+  - uses: install
+    with: {from: $srcdir/tts-dectalk/upstream.json, to: /opt/share/tts-dectalk/upstream.json}
+  - uses: install
+    with: {from: $srcdir/tts-dectalk/README.md, to: /opt/share/tts-dectalk/README.md}
+  - uses: install
+    with: {from: $srcdir/tts-dectalk/licenses, to: /opt/share/tts-dectalk/licenses}
+  - uses: speech-provider
+    with: {id: dectalk, name: DECtalk, default-voice: paul}
+  - uses: checksums
+    with: {paths: absolute}
+
+test:
+  - runs: PROVIDER_DIR=$srcdir/build python3 $srcdir/tts-dectalk/test_provider.py
