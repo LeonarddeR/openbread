@@ -1,6 +1,6 @@
 package:
   name: bread-native-speech
-  version: "0.6-6"
+  version: "0.6-7"
   arch: armv7-3.2
   abi: firmware
   description: Native audio server speech backend for Braille Reader.
@@ -11,7 +11,7 @@ package:
   depends:
     - bread-speech-common >= 0.6-4
   provides: [bread-speech-runtime]
-  replaces: [nls-speech <= 0.5-2]
+  replaces: [nls-speech]
   targets: [braille-reader-2.6.0]
 
 sources:
