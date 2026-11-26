@@ -1,0 +1,8 @@
+case "${1:-remove}" in
+    remove|deconfigure) ;;
+    *) exit 0 ;;
+esac
+/opt/bin/nls-bard-audio disable || :
+# Drop the live bind mounts now, so removing the package's files can't leave a
+# broken wrapper over /usr/bin/nlsbard. Running apps keep their copy in memory.
+/opt/bin/nls-bard-audio stop || :
