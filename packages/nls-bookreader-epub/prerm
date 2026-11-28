@@ -1,0 +1,8 @@
+case "${1:-remove}" in
+    remove|deconfigure) ;;
+    *) exit 0 ;;
+esac
+/opt/bin/nls-bookreader-epub disable || :
+# Drop the bind mounts where nothing holds them. Running apps keep the patched
+# copy in memory until the reboot, and the next boot is stock.
+/opt/bin/nls-bookreader-epub stop || :

@@ -1,0 +1,34 @@
+package:
+  name: nls-bookreader-epub
+  version: "0.1-1"
+  arch: armv7-3.2
+  abi: firmware
+  description: Plain .epub books in the NLS eReader book reader.
+  section: utils
+  maintainer: LibreBraille
+  license: MIT
+  url: https://github.com/librebraille/nls-bookreader-epub
+  source: https://github.com/librebraille/nls-bookreader-epub/archive/refs/tags/v0.1-1.tar.gz
+  reboot-required: true
+  targets: [nls-ereader-3.0.1, nls-ereader-3.1.0]
+
+sources:
+  - url: https://github.com/librebraille/nls-bookreader-epub/archive/refs/tags/v0.1-1.tar.gz
+    sha256: "5058f5443fa7300aad2de6fa888f66ae7579d09d710d56edd783f91378aec0f2"
+    strip: 1
+    dir: nls-bookreader-epub
+
+pipeline:
+  - uses: install
+    with: {from: $srcdir/nls-bookreader-epub/data/opt/bin/nls-bookreader-epub, to: /opt/bin/nls-bookreader-epub, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/nls-bookreader-epub/data/opt/lib/nls-bookreader-epub/patches/NLS_eReader_3.0.1_build3486, to: /opt/lib/nls-bookreader-epub/patches/NLS_eReader_3.0.1_build3486, mode: "0644"}
+  - uses: install
+    with: {from: $srcdir/nls-bookreader-epub/data/opt/lib/nls-bookreader-epub/patches/NLS_eReader_3.1.0_build4432, to: /opt/lib/nls-bookreader-epub/patches/NLS_eReader_3.1.0_build4432, mode: "0644"}
+  - uses: install
+    with: {from: $srcdir/nls-bookreader-epub/data/etc/init.d/S61nls-bookreader-epub, to: /etc/init.d/S61nls-bookreader-epub, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/nls-bookreader-epub/LICENSE, to: /opt/share/licenses/nls-bookreader-epub/LICENSE}
+
+test:
+  - runs: sh $srcdir/nls-bookreader-epub/tests/test-patch.sh

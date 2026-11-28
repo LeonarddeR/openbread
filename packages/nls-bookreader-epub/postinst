@@ -1,0 +1,7 @@
+# Check that this firmware has a patch table and stock libraries before enabling.
+# A failure leaves the reader stock, so no reboot is needed.
+if ! /opt/bin/nls-bookreader-epub check >/dev/null 2>&1; then
+    echo 'nls-bookreader-epub: no matching patch table for this firmware; leaving it disabled.' >&2
+    exit 0
+fi
+/opt/bin/nls-bookreader-epub enable
