@@ -1,0 +1,4 @@
+#!/bin/sh
+# Bread menu extension: managed startup dispatcher.
+[ -f /opt/lib/bread-menuext/boot-hook ] || exit 0
+exec /bin/sh /opt/lib/bread-menuext/boot-hook "$@"
