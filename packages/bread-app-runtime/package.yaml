@@ -1,0 +1,29 @@
+package:
+  name: bread-app-runtime
+  version: "0.4-4"
+  arch: armv7-3.2
+  abi: firmware
+  description: Shared native Bread application framework and generic launcher.
+  section: libs
+  maintainer: LibreBraille
+  license: MIT
+  url: https://github.com/LibreBraille/bread-sdk
+  reboot-required: true
+  targets: [braille-reader-2.6.0, nls-ereader-3.0.1, nls-ereader-3.1.0]
+
+sources:
+  - url: https://github.com/LibreBraille/bread-sdk/archive/refs/tags/v0.4.3.tar.gz
+    sha256: "44505ba19e3235166fc506ab594a8c6ac8063e88de07a4ad57f4f497688a943a"
+    strip: 1
+    dir: bread-sdk
+
+pipeline:
+  # The SDK's Makefile cross-compiles the library and checks its imports
+  # against the reader's glibc.
+  - runs: make -C $srcdir/bread-sdk dist/libbread-app.so
+  - uses: install
+    with: {from: $srcdir/bread-sdk/dist/libbread-app.so, to: /opt/lib/bread-app-runtime/libbread-app.so, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/bread-sdk/runtime/source/bread-app-run, to: /opt/bin/bread-app-run, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/bread-sdk/LICENSE, to: /opt/share/licenses/bread-app-runtime/LICENSE}
