@@ -1,0 +1,44 @@
+package:
+  name: package-manager
+  version: "0.3-3"
+  arch: armv7-3.2
+  abi: firmware
+  description: Native braille package browser for commercial Braille Reader 2.6 and NLS eReader 3.0.1/3.1.0.
+  section: admin
+  maintainer: LibreBraille
+  license: MIT
+  url: https://github.com/LibreBraille/package-manager
+  reboot-required: true
+  depends:
+    - bread-feeds
+    - bread-app-runtime >= 0.3-1
+    - bread-menuext >= 0.3-1
+  targets: [braille-reader-2.6.0, nls-ereader-3.0.1, nls-ereader-3.1.0]
+
+sources:
+  - url: https://github.com/LibreBraille/package-manager/archive/refs/tags/v0.3-3.tar.gz
+    sha256: "6f171acc48d37a70bb3e0ba7ec76d88151ee45ab9341f9f714d856ac52038efc"
+    strip: 1
+    dir: package-manager
+  # Headers, the library to link against and the glibc compatibility shims.
+  - url: https://github.com/LibreBraille/bread-sdk/archive/refs/tags/v0.4.3.tar.gz
+    sha256: "44505ba19e3235166fc506ab594a8c6ac8063e88de07a4ad57f4f497688a943a"
+    strip: 1
+    dir: bread-sdk
+
+pipeline:
+  # package-manager-compat.c came from cellshock apps/compat at v0.3.2.
+  - runs: sh build.sh $srcdir $srcdir/build
+  - uses: install
+    with: {from: $srcdir/build/package-manager, to: /opt/lib/package-manager/package-manager, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/package-manager/source/legacy-integrate.sh, to: /opt/lib/package-manager/legacy-integrate.sh, mode: "0755"}
+  # The registration and scripts follow package_app.py at v0.3-3. They are
+  # written out rather than made with the menu step, because postinst must
+  # remove the legacy launcher before bread-menu sync runs.
+  - uses: install
+    with: {from: package-manager.conf, to: /opt/etc/bread-menu/apps.d/package-manager.conf}
+  - uses: install
+    with: {from: S80package-manager, to: /opt/etc/init.d/S80package-manager, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/package-manager/LICENSE, to: /opt/share/licenses/package-manager/LICENSE}

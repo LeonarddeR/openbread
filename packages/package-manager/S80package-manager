@@ -1,0 +1,9 @@
+#!/bin/sh
+# Entware boot hook. Offline package roots never execute this hook.
+set -eu
+case "${1:-start}" in
+    start) /opt/bin/bread-app-run /opt/lib/package-manager/package-manager --daemon ;;
+    stop) : ;; # A running opkg transaction must be allowed to finish.
+    restart) "$0" start ;;
+    *) echo 'Usage: S80package-manager {start|stop|restart}' >&2; exit 2 ;;
+esac

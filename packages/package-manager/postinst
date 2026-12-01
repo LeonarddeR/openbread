@@ -1,0 +1,21 @@
+# Old releases managed a stock launcher; take that out before registering.
+legacy=/opt/var/lib/package-manager/integration
+if [ -f "$legacy/installed" ] && [ ! -f "$legacy/activity" ]; then
+    /bin/sh /opt/lib/package-manager/legacy-integrate.sh remove
+fi
+status=0
+/bin/sh /opt/lib/bread-menuext/bread-menu sync --require package_manager || status=$?
+case "$status" in
+    0) ;;
+    3) echo 'Package Manager: the root filesystem is read-only; the menu entry is added at the next boot.' >&2 ;;
+    *) echo "Package Manager: menu registration failed (bread-menu exit $status)." >&2; exit 1 ;;
+esac
+# Keep an existing feed base. The selector writes configuration, not network data.
+if [ -x /opt/bin/bread-target ]; then
+    if [ -e /opt/etc/opkg/bread.conf ]; then
+        /opt/bin/bread-target update || echo 'Package Manager: Bread feeds unchanged.' >&2
+    else
+        echo 'Package Manager: run bread-target update <verified-feed-base> to configure Bread.' >&2
+    fi
+fi
+/opt/etc/init.d/S80package-manager start
