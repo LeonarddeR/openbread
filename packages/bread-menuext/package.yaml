@@ -1,9 +1,9 @@
 package:
   name: bread-menuext
-  version: "0.3-2"
+  version: "0.4-1"
   arch: armv7-3.2
   abi: firmware
-  description: Shared Bread menu activity registry and guarded boot runtime.
+  description: Shared Bread menu activity registry, Settings host and guarded boot runtime.
   section: libs
   maintainer: LibreBraille
   license: MIT
@@ -14,17 +14,20 @@ package:
   targets: [braille-reader-2.6.0, nls-ereader-3.0.1, nls-ereader-3.1.0]
 
 sources:
-  - url: https://github.com/LibreBraille/bread-sdk/archive/refs/tags/v0.4.3.tar.gz
-    sha256: "44505ba19e3235166fc506ab594a8c6ac8063e88de07a4ad57f4f497688a943a"
+  - url: https://github.com/LibreBraille/bread-sdk/archive/refs/tags/v0.4.4.tar.gz
+    sha256: "61afe57295fdc8005eddd3e90800f2fe3aa012e57dafcdeda780ca64e6d7c82a"
     strip: 1
     dir: bread-sdk
 
 pipeline:
-  # The SDK's Makefile cross-compiles the preload library and checks the
+  # The SDK's Makefile cross-compiles the preload libraries and checks the
   # symbol versions it imports.
-  - runs: make -C $srcdir/bread-sdk dist/bread-menuext.so
+  - runs: make -C $srcdir/bread-sdk dist/bread-menuext.so dist/bread-settings.so
   - uses: install
     with: {from: $srcdir/bread-sdk/dist/bread-menuext.so, to: /opt/lib/bread-menuext/bread-menuext.so, mode: "0755"}
+  # The Settings host, preloaded into a pinned SystemSettings by the boot hook.
+  - uses: install
+    with: {from: $srcdir/bread-sdk/dist/bread-settings.so, to: /opt/lib/bread-menuext/bread-settings.so, mode: "0755"}
   - uses: install
     with: {from: $srcdir/bread-sdk/menuext/package/boot-hook, to: /opt/lib/bread-menuext/boot-hook, mode: "0755"}
   - uses: install
@@ -34,3 +37,7 @@ pipeline:
     with: {from: S61bread-menuext, to: /etc/init.d/S61bread-menuext, mode: "0755"}
   - uses: install
     with: {from: $srcdir/bread-sdk/LICENSE, to: /opt/share/licenses/bread-menuext/LICENSE}
+
+test:
+  # The Settings host against a fake toolkit, through real interposition.
+  - runs: cd $srcdir/bread-sdk && python3 -m unittest tests.test_settings_host

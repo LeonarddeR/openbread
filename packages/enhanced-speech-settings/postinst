@@ -8,10 +8,9 @@ reboot_required() {
     if ! grep -Fqx 'enhanced-speech-settings' "$root/run/reboot-required.pkgs" 2>/dev/null; then
         printf '%s\n' 'enhanced-speech-settings' >> "$root/run/reboot-required.pkgs"
     fi
-    echo 'REBOOT REQUIRED: enhanced-speech-settings changes will load in all applications after reboot.'
+    echo 'REBOOT REQUIRED: the Speech settings page loads in Settings after reboot.'
 }
-"$root/opt/bin/enhanced-speech-settings" enable
-
+# nls-audio rebuilds its application preload without the old Settings adapter.
 if [ -x "$root/opt/bin/nls-audio" ]; then
     if "$root/opt/bin/nls-audio" status | grep -q 'Audio running'; then "$root/opt/bin/nls-audio" restart; fi
 fi

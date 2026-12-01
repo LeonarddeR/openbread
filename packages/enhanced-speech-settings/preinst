@@ -1,6 +1,8 @@
 #!/bin/sh
 set -eu
 root=${NLS_AUDIO_ROOT:-}
+# Versions before 0.7 bound their own launcher over SystemSettings; release it
+# so the Settings host in bread-menuext can wrap SystemSettings instead.
 if [ -x "$root/opt/bin/enhanced-speech-settings" ]; then
     "$root/opt/bin/enhanced-speech-settings" disable
 fi
