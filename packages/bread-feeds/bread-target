@@ -1,0 +1,141 @@
+#!/bin/sh
+# Identify this Bread OS unit and select the bread feeds that match it.
+set -eu
+set -f
+root=${BREAD_ROOT:-}
+conf=$root/opt/etc/opkg/bread.conf
+# Public feeds. A bootstrap line in $conf (a mirror or local copy) takes precedence.
+default_url=https://openbread.bussiere.dev
+
+# Generated from targets.json. Each line: target, then model/product/version
+# glob patterns. The unit matches a target if any pattern matches.
+TARGETS='@TARGETS@'
+MODELS='@MODELS@'
+
+fail() { echo "bread-target: $*" >&2; exit 2; }
+
+# The EEPROM model identifies the hardware; /etc/sw-versions, written by every
+# SWUpdate install, names the runtime and its build ("NLS_eReader 3.0.1_build3486").
+identify() {
+    model=$("$root/usr/sbin/readEeprom" -m 2>/dev/null) || model=
+    product= version=
+    if [ -r "$root/etc/sw-versions" ]; then
+        read -r product version _ <"$root/etc/sw-versions" || :
+    fi
+    case "$model" in _[A-Z0-9]*) ;; *) model= ;; esac
+    case "$model" in *[!A-Z0-9_]*) model= ;; esac
+    case "$product" in *[!A-Za-z0-9_]*) product= ;; esac
+    case "$version" in *[!A-Za-z0-9._]*) version= ;; esac
+    [ -n "$model" ] || fail 'cannot read the EEPROM model (readEeprom -m)'
+    unit=$model/$product/$version
+    name=$(printf '%s\n' "$MODELS" | sed -n "s/^$model //p")
+    describe="${name:-Unknown model} ($model), ${product:-unknown firmware} ${version:-unknown build}"
+}
+
+targets() {
+    printf '%s\n' "$TARGETS" | while read -r target patterns; do
+        [ -n "$target" ] || continue
+        for pattern in $patterns; do
+            case "$unit" in $pattern) echo "$target"; break ;; esac
+        done
+    done
+}
+
+base_url() {
+    [ -f "$conf" ] || return 0
+    sed -n 's#^src/gz bread-all \(.*\)/all$#\1#p' "$conf" | head -n 1
+}
+
+write_conf() {
+    mkdir -p "${conf%/*}"
+    cat >"$conf.new"
+    mv "$conf.new" "$conf"
+}
+
+# opkg downloads with Entware's wget when it is installed, otherwise with the
+# firmware's, which has no TLS. Probe with the same one opkg will use.
+fetch() {
+    wget=$root/opt/bin/wget
+    [ -x "$wget" ] || wget=wget
+    usage=$("$wget" --help 2>&1) || :
+    set -- -q -O /dev/null "$1"
+    # Busybox builds may lack -T; GNU wget retries 20 times unless told not to.
+    case "$usage" in *'-T '*|*'--timeout'*) set -- -T 15 "$@" ;; esac
+    case "$usage" in *'--tries'*) set -- -t 1 "$@" ;; esac
+    "$wget" "$@" 2>/dev/null
+}
+
+# Prefer HTTPS and fall back to HTTP when this unit cannot fetch over HTTPS.
+# When neither answers (no network), keep the scheme BASE already has.
+choose_scheme() {
+    case "$1" in
+        https://*) rest=${1#https://} ;;
+        http://*) rest=${1#http://} ;;
+        *) echo "$1"; return ;;
+    esac
+    if fetch "https://$rest/all/Packages.gz"; then
+        echo "https://$rest"
+    elif fetch "http://$rest/all/Packages.gz"; then
+        echo 'bread-target: HTTPS is unavailable on this unit; using HTTP.' >&2
+        echo "http://$rest"
+    else
+        echo 'bread-target: the feeds did not answer; keeping the configured address.' >&2
+        echo "$1"
+    fi
+}
+
+update() {
+    base=${1:-$(base_url)}
+    base=${base:-$default_url}
+    base=${base%/}
+    case "$base" in *[[:space:]]*) fail 'feed URL contains whitespace' ;; esac
+    identify
+    matched=$(targets)
+    printf '%s\n' "$matched" | grep -qx all \
+        || fail "not a supported Bread OS unit: $describe; feeds unchanged"
+    base=$(choose_scheme "$base")
+    {
+        echo "# Managed by bread-target for $unit"
+        echo "# Rerun 'bread-target update' after a firmware update."
+        for target in $matched; do
+            echo "src/gz bread-$target $base/$target"
+        done
+    } | write_conf
+    echo "Unit: $describe"
+    echo "Address: $base"
+    echo 'Feeds:'
+    printf '  %s\n' $matched
+    echo "Run 'opkg update' to refresh the package lists."
+}
+
+case "${1:-status}" in
+    status)
+        identify
+        echo "Unit: $describe"
+        echo 'Targets:'
+        targets | sed 's/^/  /'
+        if [ -f "$conf" ] && grep -qx "# Managed by bread-target for $unit" "$conf"; then
+            echo 'Feeds: current'
+        else
+            echo "Feeds: not configured for this unit; run 'bread-target update'"
+            exit 1
+        fi
+        ;;
+    match)
+        shift
+        [ "$#" -gt 0 ] || fail 'usage: bread-target match TARGET...'
+        identify
+        matched=$(targets)
+        for target do
+            if printf '%s\n' "$matched" | grep -qx -- "$target"; then exit 0; fi
+        done
+        exit 1
+        ;;
+    update) update "${2:-}" ;;
+    reset)
+        # Keep only the bootstrap feed so bread-feeds can be reinstalled.
+        base=$(base_url)
+        echo "src/gz bread-all ${base:-$default_url}/all" | write_conf
+        ;;
+    *) echo 'Usage: bread-target {status|match TARGET...|update [URL]|reset}' >&2; exit 2 ;;
+esac

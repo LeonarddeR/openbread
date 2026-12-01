@@ -1,0 +1,19 @@
+package:
+  name: bread-feeds
+  version: "1.2-3"
+  arch: all
+  description: Selects the bread package feeds for this Bread OS unit.
+  section: admin
+  maintainer: LibreBraille
+  license: MIT
+  url: https://github.com/LibreBraille/cellshock
+  targets: [all]
+
+pipeline:
+  # bread-target came from cellshock packages/feeds/src at v0.3.2. The
+  # target and model tables are filled in from targets.json at build time.
+  - uses: target-selector
+    with: {from: bread-target, to: /opt/bin/bread-target, mode: "0755"}
+
+test:
+  - runs: sh test-bread-target.sh $pkgdir

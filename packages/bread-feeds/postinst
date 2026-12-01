@@ -1,0 +1,3 @@
+/opt/bin/bread-target update \
+    || echo 'bread-feeds: feeds unchanged; run: bread-target update <url>' >&2
+exit 0
