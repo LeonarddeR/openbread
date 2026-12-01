@@ -33,9 +33,9 @@ pipeline:
     with: {from: $srcdir/build/package-manager, to: /opt/lib/package-manager/package-manager, mode: "0755"}
   - uses: install
     with: {from: $srcdir/package-manager/source/legacy-integrate.sh, to: /opt/lib/package-manager/legacy-integrate.sh, mode: "0755"}
-  # The registration and scripts follow package_app.py at v0.3.3. They are
-  # written out rather than made with the menu step, because postinst must
-  # remove the legacy launcher before bread-menu sync runs.
+  # The registration and scripts are written out rather than made with the
+  # menu step, because postinst must remove the legacy launcher before
+  # bread-menu sync runs.
   - uses: install
     with: {from: package-manager.conf, to: /opt/etc/bread-menu/apps.d/package-manager.conf}
   - uses: install

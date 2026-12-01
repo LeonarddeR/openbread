@@ -23,8 +23,9 @@ cflags='-std=gnu11 -O2 -Wall -Wextra -Werror'
 # the kernel ABI, and the fcntl shim keeps the GLIBC_2.4 symbol.
 armflags='-mcpu=cortex-a5 -mfpu=vfpv3-d16 -mfloat-abi=hard -fno-tree-vectorize'
 wrap='-Wl,--wrap=dlopen,--wrap=dlsym,--wrap=dlclose,--wrap=dlerror,--wrap=dladdr,--wrap=dladdr1'
-# --version prints the packaged version, so it cannot drift from the package's.
-version=$(python3 -I "$pm/package_app.py" --print-version)
+# --version prints this recipe's package version.
+version=$(sed -n 's/^  version: "\(.*\)"$/\1/p' "$here/package.yaml")
+[ -n "$version" ] || { echo 'build.sh: no version in package.yaml' >&2; exit 1; }
 arm-linux-gnueabihf-gcc $cflags $armflags "-DPM_VERSION=\"$version\"" \
     -I"$pm/source" -I"$sdk/runtime/source" -no-pie \
     "$pm/source/main.c" "$pm/source/ui.c" "$pm/source/backend.c" "$pm/source/repos.c" \
