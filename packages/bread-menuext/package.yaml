@@ -1,6 +1,6 @@
 package:
   name: bread-menuext
-  version: "0.4-1"
+  version: "0.4-2"
   arch: armv7-3.2
   abi: firmware
   description: Shared Bread menu activity registry, Settings host and guarded boot runtime.
@@ -14,8 +14,8 @@ package:
   targets: [braille-reader-2.6.0, nls-ereader-3.0.1, nls-ereader-3.1.0]
 
 sources:
-  - url: https://github.com/LibreBraille/bread-sdk/archive/refs/tags/v0.4.4.tar.gz
-    sha256: "61afe57295fdc8005eddd3e90800f2fe3aa012e57dafcdeda780ca64e6d7c82a"
+  - url: https://github.com/LibreBraille/bread-sdk/archive/refs/tags/v0.4.5.tar.gz
+    sha256: "cf1d98518cadf48fe24e47866f6a86b80ba46081762d81250b3d1622920c8220"
     strip: 1
     dir: bread-sdk
 
