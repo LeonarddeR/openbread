@@ -8,13 +8,13 @@ package:
   maintainer: LibreBraille
   license: MIT
   url: https://github.com/librebraille/nls-bookreader-epub
-  source: https://github.com/librebraille/nls-bookreader-epub/archive/refs/tags/v0.1-1.tar.gz
+  source: https://github.com/librebraille/nls-bookreader-epub/archive/refs/tags/v0.1.1.tar.gz
   reboot-required: true
   targets: [nls-ereader-3.0.1, nls-ereader-3.1.0]
 
 sources:
-  - url: https://github.com/librebraille/nls-bookreader-epub/archive/refs/tags/v0.1-1.tar.gz
-    sha256: "5058f5443fa7300aad2de6fa888f66ae7579d09d710d56edd783f91378aec0f2"
+  - url: https://github.com/librebraille/nls-bookreader-epub/archive/refs/tags/v0.1.1.tar.gz
+    sha256: "aa6ab61648afc2edb46a5edd74afb15451996706b3bfeddd01b68e1d51015625"
     strip: 1
     dir: nls-bookreader-epub
 

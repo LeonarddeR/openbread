@@ -8,15 +8,15 @@ package:
   maintainer: LibreBraille
   license: MIT
   url: https://github.com/librebraille/nls-bard-audio
-  source: https://github.com/librebraille/nls-bard-audio/archive/refs/tags/v0.2-1.tar.gz
+  source: https://github.com/librebraille/nls-bard-audio/archive/refs/tags/v0.2.1.tar.gz
   reboot-required: true
   depends:
     - nls-audio
   targets: [nls-ereader-3.1.0]
 
 sources:
-  - url: https://github.com/librebraille/nls-bard-audio/archive/refs/tags/v0.2-1.tar.gz
-    sha256: "59d9ba025cab0ca94f201bcdab3d88f24613ee8c75346e7dd0fdf76e80d34815"
+  - url: https://github.com/librebraille/nls-bard-audio/archive/refs/tags/v0.2.1.tar.gz
+    sha256: "13b2258335863b4d739905ef4554d09e611db71fe1584b869dc4fdc30744d907"
     strip: 1
     dir: nls-bard-audio
 

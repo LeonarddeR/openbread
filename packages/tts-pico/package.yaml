@@ -8,13 +8,13 @@ package:
   maintainer: distantorigin <distantorigin@distantorig.in>
   license: MIT AND Apache-2.0
   url: https://github.com/jpwhiting/svox-pico
-  source: https://github.com/librebraille/tts-pico/archive/refs/tags/v1.1-5.tar.gz
+  source: https://github.com/librebraille/tts-pico/archive/refs/tags/v0.5.0.tar.gz
   targets: [nls-ereader-3.0.1, nls-ereader-3.1.0, braille-reader-2.6.0]
 
 sources:
   # The provider: an adapter between the speech runtime and Pico.
-  - url: https://github.com/librebraille/tts-pico/archive/refs/tags/v1.1-5.tar.gz
-    sha256: "f5416824b5a025393563814103dd482b555aad3c4ee5e5a3b799dfe47ed22ce8"
+  - url: https://github.com/librebraille/tts-pico/archive/refs/tags/v0.5.0.tar.gz
+    sha256: "0bd71740e4d59ad63aef4c0ea59e43eab025c4f3a7ecad2ddb944450224a59c2"
     strip: 1
     dir: tts-pico
   # The engine, unmodified, pinned to the tested commit.

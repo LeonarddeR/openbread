@@ -8,7 +8,7 @@ package:
   maintainer: distantorigin <distantorigin@distantorig.in>
   license: MIT
   url: https://github.com/librebraille/bread-speech
-  source: https://github.com/librebraille/bread-speech/archive/refs/tags/v0.6-speech-1.tar.gz
+  source: https://github.com/librebraille/bread-speech/archive/refs/tags/v0.6.0.tar.gz
   depends:
     - nls-audio >= 0.6-4
     - bread-speech-common >= 0.6-4
@@ -18,14 +18,14 @@ package:
 
 sources:
   # The speech sources and their tests.
-  - url: https://github.com/librebraille/bread-speech/archive/refs/tags/v0.6-speech-1.tar.gz
-    sha256: "59b6482c481780523cc59e6be5608e44246bdcc1c3705a473c4161a807b1f495"
+  - url: https://github.com/librebraille/bread-speech/archive/refs/tags/v0.6.0.tar.gz
+    sha256: "17096ffed6c4c25a760e8d6b82193ca20f6aa2fe34d0a6e966532a32b6410304"
     strip: 1
     dir: bread-speech
   # Files the speech packages build from: capture.cpp, control.c, headphones.h,
   # preferences.h and the firmware pins.
-  - url: https://github.com/librebraille/nls-audio/archive/refs/tags/v0.6-8.tar.gz
-    sha256: "9dfc05e8907753d8ef5f90690d0e8d90c63cb6623ade55b025f0716bc051e530"
+  - url: https://github.com/librebraille/nls-audio/archive/refs/tags/v0.6.8.tar.gz
+    sha256: "0d1ffff7100ddd465d2ab56aad5eabd56d49a2c2a3ceab2d91c3e9980297dc6c"
     strip: 1
     dir: nls-audio
   # Open sysroot: Debian 9 (stretch) armhf libraries, older than the reader's

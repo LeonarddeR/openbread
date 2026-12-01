@@ -8,13 +8,13 @@ package:
   maintainer: distantorigin <distantorigin@distantorig.in>
   license: LicenseRef-DECtalk-Restricted AND LGPL-2.1-or-later AND GPL-3.0-or-later WITH GCC-exception-3.1
   url: https://github.com/dectalk/DECtalkMini
-  source: https://github.com/librebraille/tts-dectalk/archive/refs/tags/v20260929-5.tar.gz
+  source: https://github.com/librebraille/tts-dectalk/archive/refs/tags/v0.5.0.tar.gz
   targets: [nls-ereader-3.0.1, nls-ereader-3.1.0, braille-reader-2.6.0]
 
 sources:
   # The provider: an adapter between the speech runtime and DECtalk.
-  - url: https://github.com/librebraille/tts-dectalk/archive/refs/tags/v20260929-5.tar.gz
-    sha256: "60a12b24891c3c1b4dcb47fa36c8e639c90afc75b89605925ed8f0d877dca2bd"
+  - url: https://github.com/librebraille/tts-dectalk/archive/refs/tags/v0.5.0.tar.gz
+    sha256: "3f32380dd97202c18cf0c6d6d170a8b744732920afb62050feeb87abc3b7ed65"
     strip: 1
     dir: tts-dectalk
   # The engine, unmodified, pinned to the tested commit.

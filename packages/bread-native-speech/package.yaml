@@ -7,7 +7,7 @@ package:
   section: sound
   maintainer: distantorigin <distantorigin@distantorig.in>
   license: MIT
-  source: https://github.com/librebraille/bread-speech/archive/refs/tags/v0.6-speech-1.tar.gz
+  source: https://github.com/librebraille/bread-speech/archive/refs/tags/v0.6.0.tar.gz
   depends:
     - bread-speech-common >= 0.6-4
   provides: [bread-speech-runtime]
@@ -16,8 +16,8 @@ package:
 
 sources:
   # The speech backend and its tests.
-  - url: https://github.com/librebraille/bread-speech/archive/refs/tags/v0.6-speech-1.tar.gz
-    sha256: "59b6482c481780523cc59e6be5608e44246bdcc1c3705a473c4161a807b1f495"
+  - url: https://github.com/librebraille/bread-speech/archive/refs/tags/v0.6.0.tar.gz
+    sha256: "17096ffed6c4c25a760e8d6b82193ca20f6aa2fe34d0a6e966532a32b6410304"
     strip: 1
     dir: bread-speech
   # Open sysroot: Debian 9 (stretch) armhf runtime libraries, older than the

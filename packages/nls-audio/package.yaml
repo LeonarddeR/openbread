@@ -8,13 +8,13 @@ package:
   maintainer: distantorigin <distantorigin@distantorig.in>
   license: MIT
   url: https://github.com/librebraille/nls-audio
-  source: https://github.com/librebraille/nls-audio/archive/refs/tags/v0.6-8.tar.gz
+  source: https://github.com/librebraille/nls-audio/archive/refs/tags/v0.6.8.tar.gz
   targets: [nls-ereader-3.0.1, nls-ereader-3.1.0]
 
 sources:
   # The adapters, helpers, scripts and tests.
-  - url: https://github.com/librebraille/nls-audio/archive/refs/tags/v0.6-8.tar.gz
-    sha256: "9dfc05e8907753d8ef5f90690d0e8d90c63cb6623ade55b025f0716bc051e530"
+  - url: https://github.com/librebraille/nls-audio/archive/refs/tags/v0.6.8.tar.gz
+    sha256: "0d1ffff7100ddd465d2ab56aad5eabd56d49a2c2a3ceab2d91c3e9980297dc6c"
     strip: 1
     dir: nls-audio
   # Open sysroot: Debian 9 (stretch) armhf libraries, older than the reader's

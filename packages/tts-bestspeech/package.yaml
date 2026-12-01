@@ -8,13 +8,13 @@ package:
   maintainer: distantorigin <distantorigin@distantorig.in>
   license: MIT AND LicenseRef-BestSpeech-Tables
   url: https://github.com/mudb0y/openbst
-  source: https://github.com/librebraille/tts-bestspeech/archive/refs/tags/v20261023-5.tar.gz
+  source: https://github.com/librebraille/tts-bestspeech/archive/refs/tags/v0.5.0.tar.gz
   targets: [nls-ereader-3.0.1, nls-ereader-3.1.0, braille-reader-2.6.0]
 
 sources:
   # The provider: an adapter between the speech runtime and OpenBST.
-  - url: https://github.com/librebraille/tts-bestspeech/archive/refs/tags/v20261023-5.tar.gz
-    sha256: "3fb79feb33add968ab4b7f68eb7b8e212898ea4b390d56f06c4d00ff9e992fdd"
+  - url: https://github.com/librebraille/tts-bestspeech/archive/refs/tags/v0.5.0.tar.gz
+    sha256: "2cdbca79367031549c58ab5afefd922bbfc599c0c17793ea8a18912c19fe1ffb"
     strip: 1
     dir: tts-bestspeech
   # The engine, unmodified, pinned to the tested commit. It has no submodules.

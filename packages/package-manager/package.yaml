@@ -16,8 +16,8 @@ package:
   targets: [braille-reader-2.6.0, nls-ereader-3.0.1, nls-ereader-3.1.0]
 
 sources:
-  - url: https://github.com/LibreBraille/package-manager/archive/refs/tags/v0.3-3.tar.gz
-    sha256: "6f171acc48d37a70bb3e0ba7ec76d88151ee45ab9341f9f714d856ac52038efc"
+  - url: https://github.com/LibreBraille/package-manager/archive/refs/tags/v0.3.3.tar.gz
+    sha256: "30f47d9000ed4d72aa6ffa7e622e0fb6235417733eb6f9ae27ce603f879cc062"
     strip: 1
     dir: package-manager
   # Headers, the library to link against and the glibc compatibility shims.
@@ -33,7 +33,7 @@ pipeline:
     with: {from: $srcdir/build/package-manager, to: /opt/lib/package-manager/package-manager, mode: "0755"}
   - uses: install
     with: {from: $srcdir/package-manager/source/legacy-integrate.sh, to: /opt/lib/package-manager/legacy-integrate.sh, mode: "0755"}
-  # The registration and scripts follow package_app.py at v0.3-3. They are
+  # The registration and scripts follow package_app.py at v0.3.3. They are
   # written out rather than made with the menu step, because postinst must
   # remove the legacy launcher before bread-menu sync runs.
   - uses: install

@@ -8,13 +8,13 @@ package:
   maintainer: distantorigin <distantorigin@distantorig.in>
   license: GPL-3.0-or-later AND MIT AND CC0-1.0 AND Unicode-3.0 AND LicenseRef-SCOWL AND LicenseRef-IBM-ETI-language-data
   url: https://github.com/hozosch/Reloq-C
-  source: https://github.com/librebraille/tts-eloquence/archive/refs/tags/v1.4.1-6.tar.gz
+  source: https://github.com/librebraille/tts-eloquence/archive/refs/tags/v0.6.0.tar.gz
   targets: [nls-ereader-3.0.1, nls-ereader-3.1.0, braille-reader-2.6.0]
 
 sources:
   # The provider and session code, the patch and the build script.
-  - url: https://github.com/librebraille/tts-eloquence/archive/refs/tags/v1.4.1-6.tar.gz
-    sha256: "5e75386dd758ac9414cff45e456ccbeadf2e9bd9309dd81d52306277d7810cbc"
+  - url: https://github.com/librebraille/tts-eloquence/archive/refs/tags/v0.6.0.tar.gz
+    sha256: "93823e61380fe0a883dffa582071762578b1f3d55f1719fc2a13ea8b48b5010d"
     strip: 1
     dir: tts-eloquence
   # The engine, pinned to the tested commit. build.sh patches a copy, not this tree.
