@@ -1,0 +1,111 @@
+name: Build
+
+# This checks recipes before they are merged. It publishes nothing: packages
+# are built and served by the builder on the feed host (deploy/builder.py).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Recipe scripts and upstream sources run here, so the token is read-only and
+# there are no secrets.
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # A package version is built once. Only recipes whose version is not on the
+  # feed yet are built, so a change to one package never rebuilds the others,
+  # and a recipe that changed without a new version is refused.
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Plan
+        id: plan
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          : > "$RUNNER_TEMP/released.txt"
+          code=$(curl -sS -o "$RUNNER_TEMP/index.json" -w '%{http_code}' https://openbread.bussiere.dev/index.json || true)
+          if [ "$code" = 200 ]; then
+            python3 -I -c '
+          import json, sys
+          for package in json.load(open(sys.argv[1])).get("packages", {}).values():
+              if package.get("filename", "").endswith(".ipk"):
+                  print(package["filename"][:-4])
+          ' "$RUNNER_TEMP/index.json" > "$RUNNER_TEMP/released.txt"
+          elif [ "$code" != 404 ]; then
+            echo "The feed index answered HTTP $code" >&2
+            exit 1
+          fi
+          : > "$RUNNER_TEMP/changed.txt"
+          if [ -n "$BASE" ] && [ "$BASE" != 0000000000000000000000000000000000000000 ] &&
+             git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            git diff --name-only "$BASE" HEAD > "$RUNNER_TEMP/changed.txt"
+          fi
+          python3 -I ci/plan.py --released "$RUNNER_TEMP/released.txt" --changed "$RUNNER_TEMP/changed.txt" > "$RUNNER_TEMP/plan.json"
+          python3 -I -c '
+          import json, sys
+          build = json.load(open(sys.argv[1]))["build"]
+          print("matrix=" + json.dumps({"include": build}))
+          print("count=%d" % len(build))
+          ' "$RUNNER_TEMP/plan.json" >> "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/plan.json"
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.count != '0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    name: build ${{ matrix.tag }}
+    container:
+      image: debian:trixie@sha256:9c6e381421d0f48d1b8133e573f33c185ee16cbf505eda9c4a8a4791b25ea8a6
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      # The same tools as deploy/build.Dockerfile.
+      - name: Install build tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates git golang-go make patch procps python3 gcc g++ \
+            gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf \
+            binutils-arm-linux-gnueabihf libc6-dev-armhf-cross
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build breadpkg
+        run: |
+          git clone --quiet https://github.com/LibreBraille/breadpkg.git "$RUNNER_TEMP/breadpkg-src"
+          git -C "$RUNNER_TEMP/breadpkg-src" checkout --quiet "$(cat breadpkg.rev)"
+          cd "$RUNNER_TEMP/breadpkg-src"
+          CGO_ENABLED=0 go build -mod=vendor -o "$RUNNER_TEMP/breadpkg" ./src
+
+      - name: Build the package
+        env:
+          DIR: ${{ matrix.dir }}
+          TAG: ${{ matrix.tag }}
+        run: |
+          export BREADPKG_TARGETS="$GITHUB_WORKSPACE/targets.json"
+          "$RUNNER_TEMP/breadpkg" build "packages/$DIR"
+          ls "packages/$DIR/dist"
+          [ -f "packages/$DIR/dist/$TAG.ipk" ] || { echo "the recipe built a different package than $TAG" >&2; exit 1; }
+          "$RUNNER_TEMP/breadpkg" lint -targets "$GITHUB_WORKSPACE/targets.json" "packages/$DIR/dist/$TAG.ipk"
