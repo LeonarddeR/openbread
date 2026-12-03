@@ -1,0 +1,6 @@
+# The scheduler image is built from the repository root and needs only these files.
+*
+!deploy/builder.py
+!deploy/listing.py
+!deploy/build.Dockerfile
+!ci/plan.py

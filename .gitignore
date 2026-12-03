@@ -1,3 +1,6 @@
 dist/
 .breadpkg/
 /feeds/
+__pycache__/
+deploy/.env
+deploy/compose.override.yaml

@@ -1,0 +1,80 @@
+# The Openbread builder and the feed web server.
+#
+#   cd deploy
+#   cp env.example .env       # then edit it
+#   docker compose up -d --build
+#
+# builder follows the main branch, builds new package versions in throwaway
+# containers and writes the feeds. web serves them to the reverse proxy.
+name: openbread
+
+services:
+  builder:
+    build:
+      context: ..
+      dockerfile: deploy/scheduler.Dockerfile
+    image: openbread-scheduler
+    restart: unless-stopped
+    init: true
+    # Same owner as the data directory, so the web server can read what it writes.
+    user: "${BUILDER_UID:-1000}:${BUILDER_GID:-1000}"
+    # Lets it use the Docker socket, which is how it starts the build containers.
+    group_add:
+      - "${DOCKER_GID:?set DOCKER_GID in .env to the id of the docker group}"
+    read_only: true
+    tmpfs:
+      - /tmp:size=1g,mode=1777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    mem_limit: 2g
+    cpus: 1
+    command:
+      - --home=/data
+      - --every=300
+      - --repo=${OPENBREAD_REPO:-https://github.com/LibreBraille/openbread.git}
+    volumes:
+      - ${OPENBREAD_DATA:?set OPENBREAD_DATA in .env to the data directory}:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    healthcheck:
+      # Healthy while the loop runs. A package that fails to build does not count.
+      test: ["CMD", "python3", "-I", "/opt/openbread/builder.py", "--home=/data", "--every=300", "--check"]
+      interval: 1m
+      timeout: 15s
+      retries: 3
+      start_period: 1m
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+
+  web:
+    # Pinned by digest. To update, pull a newer image and replace the digest.
+    image: nginxinc/nginx-unprivileged@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+    # The reverse proxy reaches it by this name, on port 8080.
+    container_name: openbread
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 100
+    mem_limit: 256m
+    cpus: 1
+    volumes:
+      - ${OPENBREAD_DATA:?set OPENBREAD_DATA in .env to the data directory}/web:/usr/share/nginx/html:ro
+      - ./nginx:/etc/nginx/conf.d:ro
+    networks: [proxy]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/index.json || exit 1"]
+      interval: 1m
+      timeout: 10s
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+
+networks:
+  # The network the reverse proxy is on. It publishes no port of its own.
+  proxy:
+    external: true
