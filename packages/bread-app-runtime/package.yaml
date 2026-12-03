@@ -1,6 +1,6 @@
 package:
   name: bread-app-runtime
-  version: "0.4-4"
+  version: "0.4-5"
   arch: armv7-3.2
   abi: firmware
   description: Shared native Bread application framework and generic launcher.
@@ -12,8 +12,8 @@ package:
   targets: [braille-reader-2.6.0, nls-ereader-3.0.1, nls-ereader-3.1.0]
 
 sources:
-  - url: https://github.com/LibreBraille/bread-sdk/archive/refs/tags/v0.4.3.tar.gz
-    sha256: "44505ba19e3235166fc506ab594a8c6ac8063e88de07a4ad57f4f497688a943a"
+  - url: https://github.com/LibreBraille/bread-sdk/archive/refs/tags/v0.4.5.tar.gz
+    sha256: "cf1d98518cadf48fe24e47866f6a86b80ba46081762d81250b3d1622920c8220"
     strip: 1
     dir: bread-sdk
 
