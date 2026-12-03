@@ -65,23 +65,35 @@ fetch() {
     "$wget" "$@" 2>/dev/null
 }
 
-# Prefer HTTPS and fall back to HTTP when this unit cannot fetch over HTTPS.
-# When neither answers (no network), keep the scheme BASE already has.
+# Feeds are fetched over HTTPS only. opkg does not check package signatures, so
+# plain HTTP would let anyone on the network path replace a package that then
+# runs as root. An http:// address becomes https://, and a unit that can reach
+# the feeds only over HTTP is refused instead of downgraded. A mirror on a
+# trusted network can opt out with BREAD_ALLOW_HTTP=1. When nothing answers
+# (no network), keep the HTTPS address.
+https_only() {
+    case "$1" in
+        http://*) [ "${BREAD_ALLOW_HTTP:-}" = 1 ] || { echo "https://${1#http://}"; return; } ;;
+    esac
+    echo "$1"
+}
+
 choose_scheme() {
     case "$1" in
         https://*) rest=${1#https://} ;;
-        http://*) rest=${1#http://} ;;
+        http://*)
+            [ "${BREAD_ALLOW_HTTP:-}" != 1 ] || { echo "$1"; return; }
+            rest=${1#http://} ;;
         *) echo "$1"; return ;;
     esac
     if fetch "https://$rest/all/Packages.gz"; then
-        echo "https://$rest"
+        :
     elif fetch "http://$rest/all/Packages.gz"; then
-        echo 'bread-target: HTTPS is unavailable on this unit; using HTTP.' >&2
-        echo "http://$rest"
+        fail "this unit cannot fetch over HTTPS, and plain HTTP is not used. Install wget-ssl and ca-bundle ('opkg install wget-ssl ca-bundle'), then run 'bread-target update'. Feeds unchanged."
     else
-        echo 'bread-target: the feeds did not answer; keeping the configured address.' >&2
-        echo "$1"
+        echo 'bread-target: the feeds did not answer; using the HTTPS address.' >&2
     fi
+    echo "https://$rest"
 }
 
 update() {
@@ -134,7 +146,7 @@ case "${1:-status}" in
     update) update "${2:-}" ;;
     reset)
         # Keep only the bootstrap feed so bread-feeds can be reinstalled.
-        base=$(base_url)
+        base=$(https_only "$(base_url)")
         echo "src/gz bread-all ${base:-$default_url}/all" | write_conf
         ;;
     *) echo 'Usage: bread-target {status|match TARGET...|update [URL]|reset}' >&2; exit 2 ;;
