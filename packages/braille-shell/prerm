@@ -1,1 +1,14 @@
 /opt/etc/init.d/S80braille-shell stop
+conf=/opt/etc/bread-menu/apps.d/braille-shell.conf
+if [ -e "$conf" ] || [ -L "$conf" ]; then mv -f "$conf" "$conf.removing"; fi
+status=0
+/bin/sh /opt/lib/bread-menuext/bread-menu sync --require braille_shell || status=$?
+case "$status" in
+    0|3)
+        rm -f "$conf.removing"
+        [ "$status" = 0 ] || echo 'Braille Shell: the root filesystem is read-only; the registration is removed at the next boot.' >&2 ;;
+    *)
+        if [ -e "$conf.removing" ] || [ -L "$conf.removing" ]; then mv -f "$conf.removing" "$conf"; fi
+        echo "Braille Shell: menu removal failed (bread-menu exit $status)." >&2
+        exit 1 ;;
+esac
