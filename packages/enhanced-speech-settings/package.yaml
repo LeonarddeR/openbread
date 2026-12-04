@@ -1,6 +1,6 @@
 package:
   name: enhanced-speech-settings
-  version: "0.7-1"
+  version: "0.7.1-1"
   arch: armv7-3.2
   abi: firmware
   description: Native Speech settings for NLS and Braille Reader.
@@ -8,7 +8,7 @@ package:
   maintainer: distantorigin <distantorigin@distantorig.in>
   license: MIT
   url: https://github.com/librebraille/bread-speech
-  source: https://github.com/librebraille/bread-speech/archive/refs/tags/v0.7.0.tar.gz
+  source: https://github.com/librebraille/bread-speech/archive/refs/tags/v0.7.1.tar.gz
   depends:
     - bread-speech-common >= 0.6-4
     - bread-menuext >= 0.4-1
@@ -16,8 +16,8 @@ package:
 
 sources:
   # The speech sources and their tests.
-  - url: https://github.com/librebraille/bread-speech/archive/refs/tags/v0.7.0.tar.gz
-    sha256: "7e158edf3c2e27426d8387a5fc79b0f60f02c899026305088dd5ccb87a55e54a"
+  - url: https://github.com/librebraille/bread-speech/archive/refs/tags/v0.7.1.tar.gz
+    sha256: "9650ab24354343046fbffe868c747f0d647656594c4836afca652144948700b9"
     strip: 1
     dir: bread-speech
   # Files the speech packages build from: capture.cpp, control.c, headphones.h,
