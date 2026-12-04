@@ -1,6 +1,6 @@
 package:
   name: nls-speech
-  version: "0.6-7"
+  version: "0.7-1"
   arch: armv7-3.2
   abi: firmware
   description: Speech capture and controls for the NLS eReader.
@@ -10,7 +10,7 @@ package:
   url: https://github.com/librebraille/bread-speech
   source: https://github.com/librebraille/bread-speech/archive/refs/tags/v0.6.0.tar.gz
   depends:
-    - nls-audio >= 0.6-4
+    - nls-audio >= 0.7-1
     - bread-speech-common >= 0.6-4
     - enhanced-speech-settings >= 0.6-5
   provides: [bread-speech-runtime]
@@ -61,6 +61,9 @@ pipeline:
     with: {from: $srcdir/bread-speech/nls-speech/synthesize, to: /opt/lib/nls-speech/synthesize, mode: "0755"}
   - uses: install
     with: {from: $srcdir/build/normalize, to: /opt/lib/nls-speech/normalize, mode: "0755"}
+  # The speech toggle and stop keys, added to the eReader keymaps by nls-audio.
+  - uses: install
+    with: {from: $srcdir/bread-speech/nls-speech/speech.keys, to: /opt/lib/nls-audio/keys/nls-speech.keys, mode: "0644"}
   - uses: install
     with: {from: $srcdir/bread-speech/LICENSE, to: /opt/share/licenses/nls-speech/LICENSE}
   # The service verifies the package against this file with root as the base.

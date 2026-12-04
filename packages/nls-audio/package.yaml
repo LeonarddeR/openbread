@@ -1,6 +1,6 @@
 package:
   name: nls-audio
-  version: "0.6-8"
+  version: "0.7-1"
   arch: armv7-3.2
   abi: firmware
   description: Headset audio and volume buttons for the NLS eReader.
@@ -9,6 +9,9 @@ package:
   license: MIT
   url: https://github.com/librebraille/nls-audio
   source: https://github.com/librebraille/nls-audio/archive/refs/tags/v0.6.8.tar.gz
+  # The audio keys and hasAudio replace nls-bard-audio.
+  replaces: [nls-bard-audio]
+  conflicts: [nls-bard-audio]
   targets: [nls-ereader-3.0.1, nls-ereader-3.1.0]
 
 sources:
@@ -84,6 +87,13 @@ pipeline:
     with: {from: $srcdir/nls-audio/pulse-config, to: /opt/lib/nls-audio/pulse-config, mode: "0755"}
   - uses: install
     with: {from: $srcdir/nls-audio/boot-hook, to: /opt/lib/nls-audio/boot-hook, mode: "0755"}
+  # Keys for the eReader keymaps; nls-speech adds its own file to keys/.
+  - uses: install
+    with: {from: $srcdir/nls-audio/keymap.awk, to: /opt/lib/nls-audio/keymap.awk, mode: "0644"}
+  - uses: install
+    with: {from: $srcdir/nls-audio/keymaps.sha256, to: /opt/lib/nls-audio/keymaps.sha256, mode: "0644"}
+  - uses: install
+    with: {from: $srcdir/nls-audio/keys/audio.keys, to: /opt/lib/nls-audio/keys/audio.keys, mode: "0644"}
   - uses: install
     with: {from: $srcdir/build/boundary.wav, to: /opt/lib/nls-audio/boundary.wav, mode: "0644"}
   - uses: install
@@ -99,6 +109,6 @@ test:
       export NLS_AUDIO_PULSE_HEADERS=$srcdir/sysroot/usr/include NLS_AUDIO_ALSA_HEADERS=$srcdir/sysroot/usr/include
       export NLS_AUDIO_BUILD_OUTPUT=$srcdir/build
       cd $srcdir/nls-audio
-      for t in test_playback test_preferences test_pulse_config test_pulse_runtime test_pulse_worker test_alsa_runtime test_capture test_feedback; do
+      for t in test_playback test_preferences test_pulse_config test_pulse_runtime test_pulse_worker test_alsa_runtime test_capture test_capabilities test_feedback; do
         python3 -m unittest discover -s tests -p "$t.py"
       done
