@@ -1,6 +1,6 @@
 package:
   name: nls-speech
-  version: "0.7-1"
+  version: "0.7.2-1"
   arch: armv7-3.2
   abi: firmware
   description: Speech capture and controls for the NLS eReader.
@@ -8,9 +8,9 @@ package:
   maintainer: distantorigin <distantorigin@distantorig.in>
   license: MIT
   url: https://github.com/librebraille/bread-speech
-  source: https://github.com/librebraille/bread-speech/archive/refs/tags/v0.6.0.tar.gz
+  source: https://github.com/librebraille/bread-speech/archive/refs/tags/v0.7.2.tar.gz
   depends:
-    - nls-audio >= 0.7-1
+    - nls-audio >= 0.7.0-1
     - bread-speech-common >= 0.6-4
     - enhanced-speech-settings >= 0.6-5
   provides: [bread-speech-runtime]
@@ -18,14 +18,14 @@ package:
 
 sources:
   # The speech sources and their tests.
-  - url: https://github.com/librebraille/bread-speech/archive/refs/tags/v0.6.0.tar.gz
-    sha256: "17096ffed6c4c25a760e8d6b82193ca20f6aa2fe34d0a6e966532a32b6410304"
+  - url: https://github.com/librebraille/bread-speech/archive/refs/tags/v0.7.2.tar.gz
+    sha256: "5c0fbb130b26fbdbcc3492fe0db65d6469818ef5c94cc5f4a8a421b461bdd021"
     strip: 1
     dir: bread-speech
   # Files the speech packages build from: capture.cpp, control.c, headphones.h,
   # preferences.h and the firmware pins.
-  - url: https://github.com/librebraille/nls-audio/archive/refs/tags/v0.6.8.tar.gz
-    sha256: "0d1ffff7100ddd465d2ab56aad5eabd56d49a2c2a3ceab2d91c3e9980297dc6c"
+  - url: https://github.com/librebraille/nls-audio/archive/refs/tags/v0.7.0.tar.gz
+    sha256: "d782157edb603a102dc7a53cc1238f1e00852be6a10d7eb74221bf0dbe0589e3"
     strip: 1
     dir: nls-audio
   # Open sysroot: Debian 9 (stretch) armhf libraries, older than the reader's
