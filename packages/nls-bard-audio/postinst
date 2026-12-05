@@ -1,7 +1,0 @@
-# Check that the shim loads on this firmware before enabling it. A failure
-# leaves the reader stock, so no reboot is needed.
-if ! /opt/bin/nls-bard-audio check >/dev/null 2>&1; then
-    echo 'nls-bard-audio: the shim does not load on this firmware; leaving it disabled.' >&2
-    exit 0
-fi
-/opt/bin/nls-bard-audio enable
