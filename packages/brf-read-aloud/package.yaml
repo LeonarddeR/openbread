@@ -1,6 +1,6 @@
 package:
   name: brf-read-aloud
-  version: "0.1-1"
+  version: "0.1.1-1"
   arch: armv7-3.2
   abi: firmware
   description: Speech for braille books (.brf, .bopf, .pef) in the book reader, for read all and navigation.
@@ -8,13 +8,13 @@ package:
   maintainer: LibreBraille
   license: MIT
   url: https://github.com/LibreBraille/brf-read-aloud
-  source: https://github.com/LibreBraille/brf-read-aloud/archive/refs/tags/v0.1.0.tar.gz
+  source: https://github.com/LibreBraille/brf-read-aloud/archive/refs/tags/v0.1.1.tar.gz
   reboot-required: true
   targets: [braille-reader-2.6.0]
 
 sources:
-  - url: https://github.com/LibreBraille/brf-read-aloud/archive/refs/tags/v0.1.0.tar.gz
-    sha256: "606cac3d08c96053fcb39ea7e882682d5bc55d2976f2bc692e44253fe47bcee8"
+  - url: https://github.com/LibreBraille/brf-read-aloud/archive/refs/tags/v0.1.1.tar.gz
+    sha256: "0317e1556d13d073f02d2087767ab0d147b1acdae561af3ac5fcf4047f8bbc89"
     strip: 1
     dir: brf-read-aloud
   # Open sysroot: Debian 9 (stretch) armhf glibc 2.24, older than the reader's
