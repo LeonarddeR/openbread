@@ -1,0 +1,8 @@
+case "${1:-remove}" in
+    remove|deconfigure) ;;
+    *) exit 0 ;;
+esac
+/opt/bin/brf-read-aloud disable || :
+# Drop the binds. A running book reader keeps the library until it next
+# starts, and the next boot is stock.
+/opt/bin/brf-read-aloud stop || :
