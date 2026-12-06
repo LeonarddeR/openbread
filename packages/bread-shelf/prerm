@@ -1,0 +1,21 @@
+# Baker starts the app from the menu; stop it here, waiting for it to close the book (its last
+# position reaches the server) so removal never deletes its files under it.
+PATH=/opt/bin:/opt/sbin:/usr/sbin:/usr/bin:/sbin:/bin
+start-stop-daemon -K -q -x /opt/lib/bread-shelf/bread-shelf || :
+for second in 1 2 3 4 5 6 7 8 9 10; do
+    start-stop-daemon -K -t -q -x /opt/lib/bread-shelf/bread-shelf || break
+    sleep 1
+done
+conf=/opt/etc/bread-menu/apps.d/bread-shelf.conf
+if [ -e "$conf" ] || [ -L "$conf" ]; then mv -f "$conf" "$conf.removing"; fi
+status=0
+/bin/sh /opt/lib/bread-menuext/bread-menu sync --require bread_shelf || status=$?
+case "$status" in
+    0|3)
+        rm -f "$conf.removing"
+        [ "$status" = 0 ] || echo 'Audiobookshelf: the root filesystem is read-only; the registration is removed at the next boot.' >&2 ;;
+    *)
+        if [ -e "$conf.removing" ] || [ -L "$conf.removing" ]; then mv -f "$conf.removing" "$conf"; fi
+        echo "Audiobookshelf: menu removal failed (bread-menu exit $status)." >&2
+        exit 1 ;;
+esac
