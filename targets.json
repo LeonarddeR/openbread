@@ -38,6 +38,11 @@
       "description": "Braille Reader 2.6.0 build 5120 on any model",
       "products": ["Braille_Reader"],
       "versions": ["2.6.0_build5120"]
+    },
+    "mantis": {
+      "description": "APH Mantis Q40 running Braille Reader",
+      "models": ["_APHQT40"],
+      "products": ["Braille_Reader"]
     }
   },
   "retired": ["tts-openevv"],
