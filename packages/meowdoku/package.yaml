@@ -1,0 +1,39 @@
+package:
+  name: meowdoku
+  version: "0.1.0-1"
+  arch: armv7-3.2
+  abi: firmware
+  description: Meowdoku for the braille display. Place one cat in every row, column and region, with no two cats touching.
+  section: games
+  maintainer: LibreBraille
+  license: MIT
+  url: https://github.com/LibreBraille/bread-games
+  reboot-required: true
+  depends:
+    # 0.4-6 speaks app text as words, not spelled out
+    - bread-app-runtime >= 0.4-6
+    # 0.4-2 puts the row in the games folder (group=)
+    - bread-menuext >= 0.4-2
+  targets: [braille-reader-2.6.0, nls-ereader-3.0.1, nls-ereader-3.1.0]
+
+sources:
+  - url: https://github.com/LibreBraille/bread-games/archive/refs/tags/v0.1.0.tar.gz
+    sha256: "86087ca1758eefa9e7718bbe5f80d787dadf748f4c2373c4d2b12b15da86928f"
+    strip: 1
+    dir: bread-games
+  # Headers, the library to link against and the glibc compatibility shims.
+  - url: https://github.com/LibreBraille/bread-sdk/archive/refs/tags/v0.4.6.tar.gz
+    sha256: "a8ea7fbeae91fe8969257fc1d18f10b791f20708b9311137f55d1ad98a8c4de2"
+    strip: 1
+    dir: bread-sdk
+
+pipeline:
+  - runs: sh $srcdir/bread-games/build.sh $srcdir/bread-sdk $srcdir/build
+  - uses: install
+    with: {from: $srcdir/build/meowdoku, to: /opt/lib/bread-games/meowdoku, mode: "0755"}
+  # The registration and scripts are written out rather than made with the
+  # menu step, because the row goes in the games folder (group=).
+  - uses: install
+    with: {from: meowdoku.conf, to: /opt/etc/bread-menu/apps.d/meowdoku.conf}
+  - uses: install
+    with: {from: $srcdir/bread-games/LICENSE, to: /opt/share/licenses/meowdoku/LICENSE}

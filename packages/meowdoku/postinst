@@ -1,0 +1,7 @@
+status=0
+/bin/sh /opt/lib/bread-menuext/bread-menu sync --require meowdoku || status=$?
+case "$status" in
+    0) ;;
+    3) echo 'Meowdoku: the root filesystem is read-only; the registration is added at the next boot.' >&2 ;;
+    *) echo "Meowdoku: menu registration failed (bread-menu exit $status)." >&2; exit 1 ;;
+esac
