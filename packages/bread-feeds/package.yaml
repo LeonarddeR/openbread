@@ -1,6 +1,6 @@
 package:
   name: bread-feeds
-  version: "1.2-5"
+  version: "1.2-6"
   arch: all
   description: Selects the bread package feeds for this Bread OS unit.
   section: admin
