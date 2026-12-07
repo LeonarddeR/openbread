@@ -1,6 +1,6 @@
 package:
   name: bread-app-runtime
-  version: "0.4-6"
+  version: "0.4.6-1"
   arch: armv7-3.2
   abi: firmware
   description: Shared native Bread application framework and generic launcher.
