@@ -1,0 +1,36 @@
+package:
+  name: qwerty2perkins
+  version: "1.0.0-1"
+  arch: armv7-3.2
+  abi: firmware
+  description: Fn+F3 then F12 in braille display mode turns the Mantis keyboard into a braille keyboard.
+  section: utils
+  maintainer: Andrey Yakuboy
+  license: MIT
+  url: https://github.com/Futyn-Maker/QWERTY2Perkins-Mantis
+  reboot-required: true
+  # The library knows one terminal build. With any other, the library and its boot hook
+  # stay off, so the package doesn't pin a firmware version.
+  policy: mantis
+  targets: [mantis]
+
+sources:
+  - url: https://github.com/Futyn-Maker/QWERTY2Perkins-Mantis/archive/refs/tags/v1.0.0.tar.gz
+    sha256: "ef6c35b0e5ccf4ddc765e4be211c961f3e302f742ce0ec8e473f949540beaf81"
+    strip: 1
+    dir: qwerty2perkins
+
+pipeline:
+  # The Makefile cross-compiles the preload library and checks what it imports.
+  - runs: make -C $srcdir/qwerty2perkins
+  - uses: install
+    with: {from: $srcdir/qwerty2perkins/build/qwerty2perkins.so, to: /opt/lib/qwerty2perkins/qwerty2perkins.so, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/qwerty2perkins/package/boot-hook, to: /opt/lib/qwerty2perkins/boot-hook, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/qwerty2perkins/package/S61qwerty2perkins, to: /etc/init.d/S61qwerty2perkins, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/qwerty2perkins/LICENSE, to: /opt/share/licenses/qwerty2perkins/LICENSE}
+
+test:
+  - runs: make -C $srcdir/qwerty2perkins test
