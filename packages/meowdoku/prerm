@@ -1,0 +1,21 @@
+# Baker starts the game from the menu; stop it here, and wait, so removal never deletes its
+# files under it. Its saved game and statistics stay in /opt/var/lib/bread-games.
+PATH=/opt/bin:/opt/sbin:/usr/sbin:/usr/bin:/sbin:/bin
+start-stop-daemon -K -q -x /opt/lib/bread-games/meowdoku || :
+for second in 1 2 3 4 5; do
+    start-stop-daemon -K -t -q -x /opt/lib/bread-games/meowdoku || break
+    sleep 1
+done
+conf=/opt/etc/bread-menu/apps.d/meowdoku.conf
+if [ -e "$conf" ] || [ -L "$conf" ]; then mv -f "$conf" "$conf.removing"; fi
+status=0
+/bin/sh /opt/lib/bread-menuext/bread-menu sync --require meowdoku || status=$?
+case "$status" in
+    0|3)
+        rm -f "$conf.removing"
+        [ "$status" = 0 ] || echo 'Meowdoku: the root filesystem is read-only; the registration is removed at the next boot.' >&2 ;;
+    *)
+        if [ -e "$conf.removing" ] || [ -L "$conf.removing" ]; then mv -f "$conf.removing" "$conf"; fi
+        echo "Meowdoku: menu removal failed (bread-menu exit $status)." >&2
+        exit 1 ;;
+esac
