@@ -1,0 +1,48 @@
+
+package:
+  name: bread-shelf
+  version: "0.1.0-1"
+  arch: armv7-3.2
+  abi: firmware
+  description: Listen to audiobooks from an Audiobookshelf server, on Braille Reader 2.6.
+  section: sound
+  maintainer: LibreBraille
+  license: MIT
+  url: https://github.com/LibreBraille/bread-shelf
+  reboot-required: true
+  depends:
+    - bread-app-runtime >= 0.4.6-1
+    - bread-menuext >= 0.4-2
+  # The NLS eReader firmwares are left out until their ffmpeg and PulseAudio are checked.
+  targets: [braille-reader-2.6.0]
+
+sources:
+  - url: https://github.com/LibreBraille/bread-shelf/archive/refs/tags/v0.1.0.tar.gz
+    sha256: "d533c1a235ea55fd2d784b6c43b90703f22f863dde7f0f81202e364fbc52a23f"
+    strip: 1
+    dir: bread-shelf
+  - url: https://github.com/LibreBraille/bread-sdk/archive/refs/tags/v0.4.6.tar.gz
+    sha256: "a8ea7fbeae91fe8969257fc1d18f10b791f20708b9311137f55d1ad98a8c4de2"
+    strip: 1
+    dir: bread-sdk
+  # Headers only: the reader's own FFmpeg 6.1 and libcurl 7.87 are linked at run time.
+  # breadpkg unpacks only .tar.gz, so these arrive as files and build.sh unpacks them.
+  - url: https://ffmpeg.org/releases/ffmpeg-6.1.2.tar.xz
+    sha256: "3b624649725ecdc565c903ca6643d41f33bd49239922e45c9b1442c63dca4e38"
+    dir: download
+  - url: https://curl.se/download/curl-7.87.0.tar.xz
+    sha256: "ee5f1a1955b0ed413435ef79db28b834ea5f0fb7c8cfb1ce47175cc3bee08fff"
+    dir: download
+
+pipeline:
+  - runs: sh build.sh $srcdir $srcdir/build
+  - uses: install
+    with: {from: $srcdir/build/bread-shelf, to: /opt/lib/bread-shelf/bread-shelf, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/build/shelf-play, to: /opt/lib/bread-shelf/shelf-play, mode: "0755"}
+  - uses: install
+    with: {from: bread-shelf.conf, to: /opt/etc/bread-menu/apps.d/bread-shelf.conf}
+  - uses: install
+    with: {from: $srcdir/bread-shelf/LICENSE, to: /opt/share/licenses/bread-shelf/LICENSE}
+  - uses: install
+    with: {from: $srcdir/bread-shelf/third_party/cjson/LICENSE, to: /opt/share/licenses/bread-shelf/cJSON-LICENSE}
