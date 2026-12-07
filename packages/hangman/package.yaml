@@ -11,7 +11,7 @@ package:
   reboot-required: true
   depends:
     # 0.4-6 speaks app text as words, not spelled out
-    - bread-app-runtime >= 0.4-6
+    - bread-app-runtime >= 0.4.6-1
     # 0.4-2 puts the row in the games folder (group=)
     - bread-menuext >= 0.4-2
   targets: [braille-reader-2.6.0, nls-ereader-3.0.1, nls-ereader-3.1.0]
