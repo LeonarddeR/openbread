@@ -11,7 +11,7 @@ package:
   url: https://github.com/LibreBraille/bread-shelf
   reboot-required: true
   depends:
-    - bread-app-runtime >= 0.4-6
+    - bread-app-runtime >= 0.4.6-1
     - bread-menuext >= 0.4-2
   # The NLS eReader firmwares are left out until their ffmpeg and PulseAudio are checked.
   targets: [braille-reader-2.6.0]
