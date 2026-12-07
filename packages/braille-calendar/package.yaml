@@ -1,0 +1,40 @@
+package:
+  name: braille-calendar
+  version: "0.3-1"
+  arch: armv7-3.2
+  abi: firmware
+  description: A week on one 20-cell braille line; routing keys open a day to read and add appointments.
+  section: utils
+  maintainer: trasles16-ux <257103044+trasles16-ux@users.noreply.github.com>
+  license: MIT
+  url: https://github.com/trasles16-ux/braille-calendar
+  reboot-required: true
+  depends:
+    - bread-app-runtime >= 0.3-5
+    - bread-menuext >= 0.3-1
+  targets: [braille-reader-2.6.0, nls-ereader-3.0.1, nls-ereader-3.1.0]
+
+sources:
+  - url: https://github.com/trasles16-ux/braille-calendar/archive/refs/tags/v0.3.0.tar.gz
+    sha256: "047aa4b5ab826f4c1deac27beccb5b80837aa1d6873c08b4a9b128faf95ad38e"
+    strip: 1
+    dir: braille-calendar
+  # Headers, the library to link against and the glibc compatibility shims.
+  - url: https://github.com/LibreBraille/bread-sdk/archive/refs/tags/v0.4.3.tar.gz
+    sha256: "44505ba19e3235166fc506ab594a8c6ac8063e88de07a4ad57f4f497688a943a"
+    strip: 1
+    dir: bread-sdk
+
+pipeline:
+  # build.sh cross-compiles against the SDK and runs its check-target-abi.py --policy consumer.
+  - runs: sh $srcdir/braille-calendar/build.sh $srcdir/bread-sdk $srcdir/build
+  - uses: install
+    with: {from: $srcdir/build/braille-calendar, to: /opt/lib/braille-calendar/braille-calendar, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/braille-calendar/LICENSE, to: /opt/share/licenses/braille-calendar/LICENSE, mode: "0644"}
+  - uses: menu
+    with:
+      app_id: org.braillecalendar.Calendar
+      name: calendar
+      exec: /opt/bin/bread-app-run /opt/lib/braille-calendar/braille-calendar --daemon
+      service: braille_calendar
