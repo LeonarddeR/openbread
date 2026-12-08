@@ -1,0 +1,45 @@
+package:
+  name: brf-read-aloud
+  version: "0.1.6-1"
+  arch: armv7-3.2
+  abi: firmware
+  description: Speech for braille books (.brf, .bopf, .pef) in the book reader, for read all and navigation.
+  section: utils
+  maintainer: daiverd
+  license: MIT
+  url: https://github.com/LibreBraille/brf-read-aloud
+  source: https://github.com/LibreBraille/brf-read-aloud/archive/refs/tags/v0.1.6.tar.gz
+  reboot-required: true
+  targets: [braille-reader-2.6.0]
+
+sources:
+  - url: https://github.com/LibreBraille/brf-read-aloud/archive/refs/tags/v0.1.6.tar.gz
+    sha256: "4bc16cdb2df674fee40f037929e76fe073c9c21c8610189416af300e4e158a69"
+    strip: 1
+    dir: brf-read-aloud
+  # Open sysroot: Debian 9 (stretch) armhf glibc 2.24, older than the reader's
+  # 2.26, to link against.
+  - url: https://archive.debian.org/debian/pool/main/g/glibc/libc6_2.24-11+deb9u4_armhf.deb
+    sha256: "e2cdd45f68b694713f953d11e63d1b2d2c665317c85f6aa04c0e93d87e027cab"
+    dir: debs
+
+pipeline:
+  - runs: |
+      mkdir -p $srcdir/sysroot
+      dpkg-deb -x $srcdir/debs/libc6_2.24-11+deb9u4_armhf.deb $srcdir/sysroot
+      sh $srcdir/brf-read-aloud/build.sh $srcdir/sysroot/lib/arm-linux-gnueabihf $srcdir/build
+  - uses: install
+    with: {from: $srcdir/build/brf-read-aloud.so, to: /opt/lib/brf-read-aloud/brf-read-aloud.so, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/brf-read-aloud/data/opt/bin/brf-read-aloud, to: /opt/bin/brf-read-aloud, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/brf-read-aloud/data/opt/lib/brf-read-aloud/firmware/Braille_Reader_2.6.0_build5120, to: /opt/lib/brf-read-aloud/firmware/Braille_Reader_2.6.0_build5120, mode: "0644"}
+  - uses: install
+    with: {from: $srcdir/brf-read-aloud/data/etc/init.d/S61brf-read-aloud, to: /etc/init.d/S61brf-read-aloud, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/brf-read-aloud/LICENSE, to: /opt/share/licenses/brf-read-aloud/LICENSE}
+
+test:
+  - runs: sh $srcdir/brf-read-aloud/tests/test-control.sh
+  # skips where the builder lacks dbus-daemon or dbus-python
+  - runs: sh $srcdir/brf-read-aloud/tests/test-speech.sh

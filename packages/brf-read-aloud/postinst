@@ -1,0 +1,7 @@
+# Check that this reader's book reader and libraries match before enabling.
+# A failure leaves the reader stock, so no reboot is needed.
+if ! /opt/bin/brf-read-aloud check >/dev/null 2>&1; then
+    echo 'brf-read-aloud: this firmware or its book reader is not the one supported; leaving it disabled.' >&2
+    exit 0
+fi
+/opt/bin/brf-read-aloud enable
