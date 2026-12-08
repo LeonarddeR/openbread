@@ -1,0 +1,32 @@
+package:
+  name: nls-terminal-commands
+  version: "0.1.0-1"
+  arch: armv7-3.2
+  abi: firmware
+  description: Turns on bypass and device switching in the NLS eReader's braille terminal, so its local commands (paste, time, date, battery) work.
+  section: utils
+  maintainer: LibreBraille
+  license: MIT
+  url: https://github.com/LibreBraille/nls-terminal-commands
+  reboot-required: true
+  # The checks it changes are the NLS eReader's. With a terminal build the library
+  # doesn't know, the library and the boot hook stay off.
+  policy: nls
+  targets: [nls-ereader-3.0.1, nls-ereader-3.1.0]
+
+sources:
+  - url: https://github.com/LibreBraille/nls-terminal-commands/archive/refs/tags/v0.1.0.tar.gz
+    sha256: "07f20fe03a5233c0297e471dc389e85a48e4af081b8598b692f214e562d37f97"
+    strip: 1
+    dir: nls-terminal-commands
+
+pipeline:
+  - runs: make -C $srcdir/nls-terminal-commands
+  - uses: install
+    with: {from: $srcdir/nls-terminal-commands/build/nls-terminal-commands.so, to: /opt/lib/nls-terminal-commands/nls-terminal-commands.so, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/nls-terminal-commands/package/boot-hook, to: /opt/lib/nls-terminal-commands/boot-hook, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/nls-terminal-commands/package/S61nls-terminal-commands, to: /etc/init.d/S61nls-terminal-commands, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/nls-terminal-commands/LICENSE, to: /opt/share/licenses/nls-terminal-commands/LICENSE}
