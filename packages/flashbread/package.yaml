@@ -1,0 +1,49 @@
+package:
+  name: flashbread
+  version: "0.1.0-1"
+  arch: armv7-3.2
+  abi: firmware
+  description: Native CSV flashcard driller with shuffle mode for Bread OS braille displays.
+  section: utils
+  maintainer: Devin Prater <r.d.t.prater@gmail.com>
+  license: MIT
+  url: https://github.com/devinprater/flashbread
+  reboot-required: true
+  depends:
+    # 0.4.6-1 speaks app text as words, not spelled out
+    - bread-app-runtime >= 0.4.6-1
+    - bread-menuext >= 0.3-2
+  targets: [braille-reader-2.6.0, nls-ereader-3.0.1, nls-ereader-3.1.0]
+
+sources:
+  - url: https://github.com/devinprater/flashbread/archive/refs/tags/v0.1.0.tar.gz
+    sha256: "8e4aa762bb7f75918033891cc78bdd88e7423b12b5b13886db6ecb600f79d033"
+    strip: 1
+    dir: flashbread
+
+pipeline:
+  - runs: >-
+      if [ -d /opt/rustup ]; then export RUSTUP_HOME=/opt/rustup; fi;
+      GIT_CONFIG_COUNT=1
+      GIT_CONFIG_KEY_0=url.https://github.com/LibreBraille/.insteadOf
+      GIT_CONFIG_VALUE_0=ssh://git@github.com/LibreBraille/
+      cargo bread build --manifest-path $srcdir/flashbread/crates/flashbread/Cargo.toml -o $srcdir/flashbread-bin
+  - uses: install
+    with: {from: $srcdir/flashbread-bin, to: /opt/lib/flashbread/flashbread, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/flashbread/LICENSE, to: /opt/share/licenses/flashbread/LICENSE, mode: "0644"}
+  - uses: menu
+    with:
+      app_id: org.flashbread.FlashBread
+      name: FlashBread
+      exec: /opt/bin/bread-app-run /opt/lib/flashbread/flashbread
+      service: flashbread
+  - uses: boot
+
+test:
+  - runs: >-
+      if [ -d /opt/rustup ]; then export RUSTUP_HOME=/opt/rustup; fi;
+      GIT_CONFIG_COUNT=1
+      GIT_CONFIG_KEY_0=url.https://github.com/LibreBraille/.insteadOf
+      GIT_CONFIG_VALUE_0=ssh://git@github.com/LibreBraille/
+      cargo test --manifest-path $srcdir/flashbread/Cargo.toml -p flashbread-core --lib
