@@ -128,6 +128,27 @@ class BuilderTest(unittest.TestCase):
         self.assertEqual(self.listed(), ['a', '1-2', 'b', '1-1'])
         self.assertEqual(len(self.site.pooled()), 3)
 
+    def archived(self):
+        return sorted(p.name for p in self.site.archive.iterdir())
+
+    def test_older_versions_stay_in_the_archive(self):
+        self.run_once()
+        self.recipe('a', '1-2')
+        self.commit('bump a')
+        self.assertEqual(self.run_once(), [])
+        self.assertEqual(self.listed(), ['a', '1-2', 'b', '1-1'])
+        self.assertEqual(self.archived(), ['a_1-1_all.ipk', 'a_1-2_all.ipk', 'b_1-1_all.ipk'])
+        self.assertEqual((self.site.archive / 'a_1-1_all.ipk').read_bytes(),
+                         (self.site.pool / 'a_1-1_all.ipk').read_bytes())
+
+    def test_the_archive_drops_files_that_should_not_be_there(self):
+        self.run_once()
+        for name in ('stray.ipk', '.a_1-1_all.ipk-partial'):
+            (self.site.archive / name).write_bytes(b'x')
+        (self.site.archive / 'link.ipk').symlink_to('/etc/passwd')
+        self.assertEqual(self.run_once(), [])
+        self.assertEqual(self.archived(), ['a_1-1_all.ipk', 'b_1-1_all.ipk'])
+
     def test_a_failed_build_does_not_stop_the_others_and_is_not_retried_until_the_recipe_changes(self):
         self.runner.fail.add('a')
         problems = self.run_once()

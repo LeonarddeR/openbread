@@ -17,6 +17,7 @@ One machine builds and serves the packages. `deploy/builder.py` runs in a contai
 - fetches main and builds each recipe whose `NAME_VERSION_ARCH` is not in the pool yet, in a throwaway container from `deploy/build.Dockerfile`
 - keeps every built `.ipk` in the pool, never rewritten, so raise the version whenever a recipe changes
 - rebuilds the per-target feeds from the pool with `breadpkg feed -newest` and switches `current` to them once they check out
+- links every pooled `.ipk` into `web/archive`, so an older version stays downloadable at its feed URL after a newer one replaces it in the feeds
 
 `.github/workflows/build.yml` checks recipes before they are merged and publishes nothing.
 
