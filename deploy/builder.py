@@ -201,7 +201,9 @@ class DockerRunner:
         image has to be built.
         """
         listing = dockerfile.parent / 'listing.py'
-        self.tag = f'{IMAGE}:{sha256(dockerfile.read_bytes() + listing.read_bytes() + key.encode())[:12]}'
+        rust = dockerfile.parent / 'install-rust-toolchain.sh'
+        self.tag = (f'{IMAGE}:'
+                    f'{sha256(dockerfile.read_bytes() + listing.read_bytes() + rust.read_bytes() + key.encode())[:12]}')
         if subprocess.run([ENGINE, 'image', 'inspect', self.tag], stdout=subprocess.DEVNULL,
                           stderr=subprocess.DEVNULL).returncode == 0:
             return self.tag
@@ -209,6 +211,7 @@ class DockerRunner:
         with tempfile.TemporaryDirectory() as context:
             shutil.copy(dockerfile, Path(context) / 'Dockerfile')
             shutil.copy(listing, Path(context) / 'listing.py')
+            shutil.copy(rust, Path(context) / 'install-rust-toolchain.sh')
             fetch_breadpkg(Path(context) / 'breadpkg-src')
             result = subprocess.run([ENGINE, 'build', '--quiet', '--tag', self.tag, context],
                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)

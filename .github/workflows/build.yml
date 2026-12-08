@@ -84,13 +84,16 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends \
-            ca-certificates git golang-go make patch procps python3 gcc g++ \
+            ca-certificates curl xz-utils git golang-go make patch procps python3 gcc g++ \
             gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf \
             binutils-arm-linux-gnueabihf libc6-dev-armhf-cross
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Install the Rust toolchain
+        run: deploy/install-rust-toolchain.sh
 
       - name: Build breadpkg
         run: |

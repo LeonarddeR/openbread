@@ -14,7 +14,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/* \
  && useradd --no-create-home --uid 1000 builder
 
-COPY deploy/builder.py deploy/listing.py deploy/build.Dockerfile /opt/openbread/
+COPY deploy/builder.py deploy/listing.py deploy/build.Dockerfile deploy/install-rust-toolchain.sh /opt/openbread/
 COPY ci/plan.py /opt/openbread/plan.py
 
 # The root file system is read-only, so the client's config and git go to /tmp.
