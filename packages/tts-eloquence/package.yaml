@@ -1,6 +1,6 @@
 package:
   name: tts-eloquence
-  version: "1.4.1-6"
+  version: "0.6.2-1"
   arch: armv7-3.2
   abi: firmware
   description: Eloquence (ReLoq-C) speech synthesizer and selectable voices for Bread OS.
@@ -8,13 +8,13 @@ package:
   maintainer: distantorigin <distantorigin@distantorig.in>
   license: GPL-3.0-or-later AND MIT AND CC0-1.0 AND Unicode-3.0 AND LicenseRef-SCOWL AND LicenseRef-IBM-ETI-language-data
   url: https://github.com/hozosch/Reloq-C
-  source: https://github.com/librebraille/tts-eloquence/archive/refs/tags/v0.6.1.tar.gz
+  source: https://github.com/librebraille/tts-eloquence/archive/refs/tags/v0.6.2.tar.gz
   targets: [nls-ereader-3.0.1, nls-ereader-3.1.0, braille-reader-2.6.0]
 
 sources:
   # The provider and session code, the patch and the build script.
-  - url: https://github.com/librebraille/tts-eloquence/archive/refs/tags/v0.6.1.tar.gz
-    sha256: "9a089a13ffe6a6b0bc766bb20bd8b70f648fd1ec7f7c597dcfba0097ab134969"
+  - url: https://github.com/librebraille/tts-eloquence/archive/refs/tags/v0.6.2.tar.gz
+    sha256: "6129472e530485998d6b8cf8abe628956b43f8ad0d2f36182a7fc2856f3026fa"
     strip: 1
     dir: tts-eloquence
   # The engine, pinned to the tested commit. build.sh patches a copy, not this tree.
