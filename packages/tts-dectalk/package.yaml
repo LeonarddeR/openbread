@@ -1,6 +1,6 @@
 package:
   name: tts-dectalk
-  version: "20260929-5"
+  version: "0.6.0-1"
   arch: armv7-3.2
   abi: firmware
   description: DECtalk speech synthesizer and selectable voices for Bread OS.
@@ -8,18 +8,18 @@ package:
   maintainer: distantorigin <distantorigin@distantorig.in>
   license: LicenseRef-DECtalk-Restricted AND LGPL-2.1-or-later AND GPL-3.0-or-later WITH GCC-exception-3.1
   url: https://github.com/dectalk/DECtalkMini
-  source: https://github.com/librebraille/tts-dectalk/archive/refs/tags/v0.5.0.tar.gz
+  source: https://github.com/librebraille/tts-dectalk/archive/refs/tags/v0.6.0.tar.gz
   targets: [nls-ereader-3.0.1, nls-ereader-3.1.0, braille-reader-2.6.0]
 
 sources:
   # The provider: an adapter between the speech runtime and DECtalk.
-  - url: https://github.com/librebraille/tts-dectalk/archive/refs/tags/v0.5.0.tar.gz
-    sha256: "3f32380dd97202c18cf0c6d6d170a8b744732920afb62050feeb87abc3b7ed65"
+  - url: https://github.com/librebraille/tts-dectalk/archive/refs/tags/v0.6.0.tar.gz
+    sha256: "cc990445a9fb5496b973617e4b9a0b3234650453a9759e1fb86579634eb6bbe8"
     strip: 1
     dir: tts-dectalk
   # The engine, unmodified, pinned to the tested commit.
-  - url: https://github.com/dectalk/DECtalkMini/archive/a2dffa73424f337e15b98f7a324d8740b23041c4.tar.gz
-    sha256: "03e056ea61be13c41e567d9953b9529e1892f3f2acd39b3bf1457bee986bee4f"
+  - url: https://github.com/dectalk/DECtalkMini/archive/92580a67692739dce146d34aa5675647de077f8b.tar.gz
+    sha256: "95a021cec3a186ac16a4ebe2cd1742e7ce949abf93a4c3f59bf0a7cddbdbc689"
     strip: 1
     dir: dectalk
 
