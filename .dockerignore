@@ -3,4 +3,5 @@
 !deploy/builder.py
 !deploy/listing.py
 !deploy/build.Dockerfile
+!deploy/install-rust-toolchain.sh
 !ci/plan.py
