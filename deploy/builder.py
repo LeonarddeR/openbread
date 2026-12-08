@@ -18,6 +18,8 @@ and it needs no credentials.
       logs/                       one log per build
       status.json                 running or idle, and when, for the healthcheck
       web/                        what the web server serves
+        archive/NAME_VERSION_ARCH.ipk  every pooled version, served when the
+                                  live feeds no longer have it
         generations/g-.../        one feeds tree per rebuild
         current -> generations/...
         previous -> generations/...
@@ -317,8 +319,10 @@ class Site:
         self.logs = self.home / 'logs'
         self.web = self.home / 'web'
         self.generations = self.web / 'generations'
+        self.archive = self.web / 'archive'
         self.keep = max(2, keep)
-        for directory in (self.pool, self.failed, self.logs, self.generations, self.web / 'sources'):
+        for directory in (self.pool, self.failed, self.logs, self.generations, self.archive,
+                          self.web / 'sources'):
             directory.mkdir(parents=True, exist_ok=True)
 
     @contextmanager
@@ -385,6 +389,29 @@ class Site:
         for old in others[max(0, self.keep - len(live)):]:
             shutil.rmtree(old)
             log(f'Removed {old.name}')
+
+    def update_archive(self):
+        """Link every pooled package into web/archive, so a version keeps its
+        download URL after a newer one replaces it in the feeds. Anything else
+        in the archive is removed."""
+        wanted = {p.name: p for p in self.pooled()}
+        for path in self.archive.iterdir():
+            if path.name not in wanted or path.is_symlink() or not path.is_file():
+                if path.is_dir() and not path.is_symlink():
+                    shutil.rmtree(path)
+                else:
+                    path.unlink()
+                log(f'Removed {path.name} from the archive')
+        for name, package in wanted.items():
+            target = self.archive / name
+            if target.exists():
+                continue
+            temporary = self.archive / f'.{name}-{uuid.uuid4().hex}'
+            try:
+                os.link(package, temporary)
+            except OSError:
+                shutil.copyfile(package, temporary)
+            os.replace(temporary, target)
 
     def failure(self, tag):
         try:
@@ -459,6 +486,10 @@ def run(site, source, runner, plan):
         else:
             site.clear_failure(tag)
             log(f'Built {tag}')
+    try:
+        site.update_archive()
+    except OSError as error:
+        problems.append(f'The archive of older versions was not updated: {error}')
     targets = source.targets()
     wanted = fingerprint(site, targets, runner.tag)
     if not site.pooled():
