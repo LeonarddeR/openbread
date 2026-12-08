@@ -1,6 +1,6 @@
 package:
   name: tts-bestspeech
-  version: "20261023-5"
+  version: "0.5.0-1"
   arch: armv7-3.2
   abi: firmware
   description: BestSpeech speech synthesizer and selectable voices for Bread OS.
