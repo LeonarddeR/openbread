@@ -106,6 +106,8 @@ jobs:
         env:
           DIR: ${{ matrix.dir }}
           TAG: ${{ matrix.tag }}
+          # Where deploy/install-rust-toolchain.sh put the toolchain.
+          RUSTUP_HOME: /opt/rustup
         run: |
           export BREADPKG_TARGETS="$GITHUB_WORKSPACE/targets.json"
           "$RUNNER_TEMP/breadpkg" build "packages/$DIR"
