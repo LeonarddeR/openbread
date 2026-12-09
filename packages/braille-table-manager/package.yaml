@@ -1,0 +1,38 @@
+package:
+  name: braille-table-manager
+  version: "0.1.0-1"
+  arch: armv7-3.2
+  abi: firmware
+  description: Installs, lists and removes custom liblouis braille tables.
+  section: utils
+  maintainer: Leonard de Ruijter <3049216+LeonarddeR@users.noreply.github.com>
+  license: MIT
+  url: https://github.com/LeonarddeR/braille-table-manager
+  reboot-required: true
+  depends:
+    - bread-app-runtime >= 0.4-5
+    - bread-menuext >= 0.3-2
+  targets: [braille-reader-2.6.0]
+
+sources:
+  - url: https://github.com/LeonarddeR/braille-table-manager/archive/refs/tags/v0.1.0.tar.gz
+    sha256: "840a63e0a7f0d637af0b809bf594ac675f705f89d086a24abbd03bc07c1d00df"
+    strip: 1
+    dir: braille-table-manager
+
+pipeline:
+  - runs: cargo bread build --manifest-path $srcdir/braille-table-manager/Cargo.toml -p braille-table-manager -o $srcdir/build/braille-table-manager
+  - uses: install
+    with: {from: $srcdir/build/braille-table-manager, to: /opt/lib/braille-table-manager/braille-table-manager, mode: "0755"}
+  - uses: install
+    with: {from: $srcdir/braille-table-manager/LICENSE, to: /opt/share/licenses/braille-table-manager/LICENSE, mode: "0644"}
+  - uses: menu
+    with:
+      app_id: org.librebraille.braille-table-manager
+      name: custom braille table manager
+      exec: /opt/bin/bread-app-run /opt/lib/braille-table-manager/braille-table-manager
+      service: braille_table_manager
+  - uses: boot
+
+test:
+  - runs: cargo test --manifest-path $srcdir/braille-table-manager/Cargo.toml -p braille-table-manager-core --lib
